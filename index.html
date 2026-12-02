@@ -697,6 +697,16 @@ button.prow:hover{background:var(--sunk)}
 .offbox .offh b{font-family:var(--f-display);font-size:15px}
 .offbar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden}
 .offbar i{display:block;height:100%;width:0;background:var(--retail);transition:width .3s}
+.prolist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:65vh;overflow:auto;padding:2px}
+.proi{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--bg);cursor:pointer}
+.proi:has(input:checked){border-color:var(--retail);background:var(--retail-soft)}
+.proi input{position:absolute;top:10px;inset-inline-start:10px;width:22px;height:22px;accent-color:var(--retail);z-index:1}
+.proi .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.proi .pair span{position:relative;display:block;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.proi .pair img{width:100%;height:100%;object-fit:cover;display:block}
+.proi .pair i{position:absolute;bottom:4px;inset-inline-start:4px;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff}
+.proi .pn{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.proi .pw{font-size:12px;color:var(--warn,#9a5b00);line-height:1.4}
 .offlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:60vh;overflow:auto;padding:2px}
 .offi{position:relative;display:flex;flex-direction:column;gap:4px;padding:8px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--bg);cursor:pointer}
 .offi:has(input:checked){border-color:var(--retail);background:var(--retail-soft)}
@@ -1152,6 +1162,18 @@ window.FIREBASE_CONFIG = {
           </div>
         </div>
         <p id="photoHint" class="hint" style="margin:0" hidden>دەستی لە کاڵایەک بدە و وێنەی بگرە. ئەوانەی وێنەیان هەیە لێرە لادەچن.</p>
+        <div id="proBox" class="offbox" hidden>
+          <div class="offh"><b>وێنەی پرۆفیشناڵ بۆ کاڵاکان</b><p class="hint" style="margin:4px 0 0">وێنەکانی کاڵاکانت بە باکگراوەندی ستودیۆ و سەکۆ ئامادە کراون؛ خودی کاڵاکە هەمان وێنەی خۆتە، تەنها پشتەوەکەی گۆڕاوە. پێش و دوای هەر یەکێک دەبینیت، ئەوانەی بەدڵتە هەڵدەبژێریت و پاشەکەوتیان دەکەیت. هەر کاتێک ویستت وێنە کۆنەکان دەگەڕێنیتەوە.</p></div>
+          <button type="button" id="proGo" class="btn primary">بینینی وێنەکان</button>
+          <p id="proMsg" class="hint" style="margin:0" hidden></p>
+          <div id="proRes" class="sec" style="gap:8px" hidden>
+            <p id="proSum" style="margin:0;font-size:14px"></p>
+            <div class="tools"><button type="button" id="proAll" class="btn ghost sm">هەمووی هەڵبژێرە</button><button type="button" id="proNone" class="btn ghost sm">هیچ</button></div>
+            <div id="proList" class="prolist"></div>
+            <div class="tools"><button type="button" id="proSave" class="btn primary">پاشەکەوتکردن</button><button type="button" id="proClose" class="btn ghost">داخستن</button></div>
+          </div>
+          <button type="button" id="proUndo" class="btn ghost sm" style="align-self:flex-start" hidden></button>
+        </div>
         <div id="offBox" class="offbox" hidden>
           <div class="offh"><b>دۆزینەوەی وێنە بە بارکۆد</b><p class="hint" style="margin:4px 0 0">بارکۆدی کاڵا بێ وێنەکان لە بنکەی زانیاری جیهانیی کاڵاکان دەگەڕێت (Open Beauty Facts و Open Food Facts). پێش پاشەکەوتکردن هەموو وێنەکان دەبینیت و خۆت هەڵیاندەبژێریت. کاڵای ناوخۆیی و براندی بچووک زۆرجار لەوێ نین.</p></div>
           <button type="button" id="offGo" class="btn primary">دەستپێکردنی گەڕان</button>
@@ -3696,7 +3718,7 @@ function renderProducts(){
     return;
   }
   $('#pvTitle').textContent=PV_TITLES[v]||'';
-  $('#pvSearch').hidden=v!=='search';$('#pvPrice').hidden=v!=='price';$('#pvDup').hidden=v!=='dup';$('#lowTools').hidden=v!=='low';$('#pvMedia').hidden=v!=='media';$('#photoHint').hidden=v!=='photo';$('#offBox').hidden=v!=='photo';if(v==='photo')paintOff();$('#pvExcel').hidden=v!=='excel';$('#plist').hidden=v==='excel';
+  $('#pvSearch').hidden=v!=='search';$('#pvPrice').hidden=v!=='price';$('#pvDup').hidden=v!=='dup';$('#lowTools').hidden=v!=='low';$('#pvMedia').hidden=v!=='media';$('#photoHint').hidden=v!=='photo';$('#offBox').hidden=v!=='photo';if(v==='photo')paintOff();$('#proBox').hidden=!(v==='photo'||v==='media')||S.role!=='owner';if(!$('#proBox').hidden)paintPro();$('#pvExcel').hidden=v!=='excel';$('#plist').hidden=v==='excel';
   $('#pKindCost').hidden=!seeCost;if(!seeCost&&S.priceKind==='cost')S.priceKind='any';
   $('#dKindCost').hidden=!seeCost;if(!seeCost&&S.dupPrice==='cost')S.dupPrice='retail';
   setPressed('#pKinds','data-k',S.priceKind);setPressed('#pSort','data-s',S.priceSort);
@@ -4680,6 +4702,85 @@ $('#offGo').addEventListener('click',()=>{offRun();});
 $('#offStop').addEventListener('click',()=>{OFF.run++;Object.assign(OFF,{busy:false,ready:true,stopped:true,wait:''});offLock(false);paintOff();});
 $('#offCancel').addEventListener('click',()=>{if(!OFF.saving)offReset();});
 $('#offSave').addEventListener('click',offSave);
+/* ---------- professional photos: prepared outside the app (studio backdrop and podium), the owner looks and chooses ---------- */
+// pro/list.json names each item with the photo number it was made from; an item whose photo changed since is left out.
+const PRO={list:null,on:new Map(),loading:false,saving:false,drawn:'',base:'pro/'};
+function proLive(){return (PRO.list||[]).filter(it=>{const p=S.products.get(it.id);return p&&p.imgV===it.iv;});}
+function proDone(){const ids=new Set((PRO.list||[]).map(it=>it.id));return Array.from(S.products.values()).filter(p=>(p.imgS==='pro'||p.imgS==='pro-off')&&p.imgV&&(!PRO.list||ids.has(p.id)));}
+function proCount(){let n=0;for(const it of proLive())if(PRO.on.get(it.id))n++;return n;}
+function proLabel(){const n=proCount();const b=$('#proSave');if(!PRO.saving)b.textContent=n?'پاشەکەوتکردنی '+fmt(n)+' وێنە':'هیچ وێنەیەک هەڵنەبژێردراوە';b.disabled=!n||PRO.saving;}
+function paintPro(){
+  if(S.role!=='owner')return;
+  const res=$('#proRes'),live=proLive(),done=proDone();
+  $('#proGo').hidden=!!PRO.list;$('#proGo').disabled=PRO.loading;
+  const u=$('#proUndo');u.hidden=!done.length||PRO.saving;u.textContent='گەڕاندنەوەی وێنە کۆنەکان ('+fmt(done.length)+')';
+  if(!PRO.list){res.hidden=true;return;}
+  res.hidden=false;
+  const weak=live.filter(it=>!it.ok).length;
+  $('#proSum').textContent=live.length?(fmt(live.length)+' وێنە ئامادەیە'+(weak?'؛ '+fmt(weak)+' دانەیان باش دەرنەچوون و هەڵنەبژێردراون، باشترە وێنەی نوێیان بگریت.':'.')):'هەموو وێنە ئامادەکراوەکان پاشەکەوت کراون، یان وێنەکانیان دواتر گۆڕاون.';
+  const key=live.map(it=>it.id).join(',');
+  if(key!==PRO.drawn){
+    PRO.drawn=key;const L=$('#proList'),y=L.scrollTop;
+    L.innerHTML=live.map(it=>{const p=S.products.get(it.id);return '<label class="proi"><input type="checkbox" data-pro="'+esc(it.id)+'"'+(PRO.on.get(it.id)?' checked':'')+' aria-label="'+esc(p.name)+'">'+
+      '<span class="pair"><span><img alt="" loading="lazy" decoding="async" src="'+esc(PRO.base+'old/'+it.id+'.jpg')+'"><i>ئێستا</i></span><span><img alt="" loading="lazy" decoding="async" src="'+esc(PRO.base+'new/'+it.id+'.jpg')+'"><i>نوێ</i></span></span>'+
+      '<span class="pn">'+esc(p.name)+'</span>'+(it.src==='off'?'<span class="hint" style="font-size:12px">وێنەی نوێ لە Open Beauty Facts ـەوە</span>':'')+(it.ok?'':'<span class="pw">ئەم وێنەیە باش دەرنەچوو؛ باشترە وێنەیەکی نوێی بگریت.</span>')+'</label>';}).join('');
+    L.scrollTop=y;
+  }else{for(const c of $$('#proList [data-pro]'))c.checked=!!PRO.on.get(c.dataset.pro);}
+  $('#proSave').hidden=!live.length;proLabel();$('#proClose').disabled=PRO.saving;
+}
+async function proLoad(){
+  if(PRO.loading)return;PRO.loading=true;const m=$('#proMsg');m.hidden=true;paintPro();
+  try{
+    const r=await fetch(PRO.base+'list.json',{cache:'no-store'});if(!r.ok)throw new Error(String(r.status));
+    const j=await r.json();PRO.list=(Array.isArray(j.items)?j.items:[]).filter(it=>it&&typeof it.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(it.id)&&typeof it.iv==='number');
+    PRO.on=new Map(PRO.list.map(it=>[it.id,it.ok!==false]));PRO.drawn='';
+    PRO.list.sort((a,b)=>(b.ok!==false)-(a.ok!==false)||String((S.products.get(a.id)||{}).name||'').localeCompare(String((S.products.get(b.id)||{}).name||''),'ar'));
+  }catch(e){m.hidden=false;m.textContent='وێنەکان نەهاتن. ئینتەرنێتەکە بپشکنە و دووبارە هەوڵ بدەرەوە.';}
+  finally{PRO.loading=false;paintPro();}
+}
+function blobData(bl){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result));fr.onerror=()=>no(fr.error);fr.readAsDataURL(bl);});}
+// Saves photos from the site's folder: new ones (pro) or the old ones back (undo), 10 at a time, each with its item and the website copy.
+async function proWrite(items,folder,mark){
+  let sent=0,pending=false;const now=Date.now();
+  for(let i=0;i<items.length;i+=10){
+    const part=items.slice(i,i+10),data=[];
+    for(const id of part){const r=await fetch(PRO.base+folder+'/'+id+'.jpg',{cache:'no-store'});if(!r.ok)throw new Error('photo '+r.status);
+      const d=await blobData(await r.blob());if(!/^data:image\/(jpeg|png|webp);base64,/.test(d)||d.length>=200000)throw new Error('photo');data.push([id,d]);}
+    const b=writeBatch(db),ch={};
+    data.forEach(([id,d],k)=>{const v=now+i+k,m=mark(id);
+      b.set(doc(db,'pimg',id),m?{d:d,v:v,s:m}:{d:d,v:v});
+      b.update(doc(db,'products',id),m?{imgV:v,imgS:m}:{imgV:v,imgS:deleteField()});
+      const p=Object.assign({},S.products.get(id),{imgV:v});ch[id]=pubWanted(p)||deleteField();});
+    b.set(doc(db,'pub','cat'),{p:ch,upd:serverTimestamp()},{merge:true});
+    if(await commitSoft(b.commit())==='pending')pending=true;
+    sent+=part.length;
+  }
+  return {sent,pending};
+}
+async function proSave(){
+  if(PRO.saving)return;
+  const pick=proLive().filter(it=>PRO.on.get(it.id)).map(it=>it.id);if(!pick.length)return;const srcOf=new Map(PRO.list.map(it=>[it.id,it.src==='off'?'pro-off':'pro']));
+  PRO.saving=true;const btn=$('#proSave');busy(btn,true,'پاشەکەوت دەکرێت…');paintPro();
+  let res={sent:0,pending:false};
+  try{res=await proWrite(pick,'new',id=>srcOf.get(id)||'pro');toast(fmt(res.sent)+' وێنەی نوێ دانران'+(res.pending?'. کە ئینتەرنێت هاتەوە دەنێردرێن.':' و لە ماڵپەڕەکەش دەرکەوتن.'));}
+  catch(e){toast('هەموو وێنەکان پاشەکەوت نەکران؛ دووبارە «پاشەکەوتکردن» دابگرە. '+errMsg(e),'error');}
+  finally{PRO.saving=false;if(btn.isConnected)busy(btn,false);PRO.drawn='';paintPro();}
+}
+async function proUndo(){
+  if(PRO.saving)return;if(!PRO.list){await proLoad();if(!PRO.list)return;}
+  const ids=proDone().map(p=>p.id);if(!ids.length)return;
+  PRO.saving=true;const btn=$('#proUndo');busy(btn,true,'دەگەڕێنرێتەوە…');
+  try{const r=await proWrite(ids,'old',()=>'');toast(fmt(r.sent)+' وێنەی کۆن گەڕێنرانەوە.');}
+  catch(e){toast(errMsg(e),'error');}
+  finally{PRO.saving=false;if(btn.isConnected)busy(btn,false);PRO.drawn='';paintPro();}
+}
+$('#proGo').addEventListener('click',proLoad);
+$('#proSave').addEventListener('click',proSave);
+$('#proClose').addEventListener('click',()=>{if(PRO.saving)return;PRO.list=null;PRO.drawn='';$('#proList').innerHTML='';paintPro();});
+$('#proAll').addEventListener('click',()=>{for(const it of proLive())PRO.on.set(it.id,true);paintPro();});
+$('#proNone').addEventListener('click',()=>{for(const it of proLive())PRO.on.set(it.id,false);paintPro();});
+$('#proList').addEventListener('change',e=>{const c=e.target.closest('[data-pro]');if(!c)return;PRO.on.set(c.dataset.pro,c.checked);proLabel();});
+$('#proUndo').addEventListener('click',e=>{const b=e.currentTarget;arm(b,'دڵنیایت؟ دووبارە دابگرە',proUndo);});
 $('#offList').addEventListener('change',e=>{const c=e.target.closest('[data-off]');if(!c)return;const f=OFF.found[+c.dataset.off];if(f){f.on=c.checked;if(!OFF.saving)offSaveLabel();}});
 
 /* ================= photo and note by barcode ================= */
@@ -5178,7 +5279,7 @@ async function pubSync(){
   const cur=(S.pub&&S.pub.p)||{},ch={};let n=0;
   for(const p of S.products.values()){const w=pubWanted(p),c=cur[p.id];if(!w){if(c){ch[p.id]=deleteField();n++;}}else if(!samePub(c,w)){ch[p.id]=w;n++;}}
   for(const id of Object.keys(cur))if(!S.products.has(id)){ch[id]=deleteField();n++;}
-  let credit=false;for(const p of S.products.values())if(p.imgV&&p.imgS==='off'&&p.web!==false){credit=true;break;}
+  let credit=false;for(const p of S.products.values())if(p.imgV&&(p.imgS==='off'||p.imgS==='pro-off')&&p.web!==false){credit=true;break;}
   const info={name:S.shopName||'',wa:S.shopWa||'',note:S.shopNote||'',credit:credit,nt:S.shopNt||'',map:S.shopMap||''},ci=S.pubInfo||{};
   const infoDiff=!S.pubInfo||ci.name!==info.name||(ci.wa||'')!==info.wa||(ci.note||'')!==info.note||!!ci.credit!==credit||(ci.nt||'')!==info.nt||(ci.map||'')!==info.map;
   // the wholesale / in-between lists, each against its own copy

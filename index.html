@@ -1168,6 +1168,7 @@ window.FIREBASE_CONFIG = {
           <p id="proMsg" class="hint" style="margin:0" hidden></p>
           <div id="proRes" class="sec" style="gap:8px" hidden>
             <p id="proSum" style="margin:0;font-size:14px"></p>
+            <button type="button" id="proSave2" class="btn primary">پاشەکەوتکردن</button>
             <div class="tools"><button type="button" id="proAll" class="btn ghost sm">هەمووی هەڵبژێرە</button><button type="button" id="proNone" class="btn ghost sm">هیچ</button></div>
             <div id="proList" class="prolist"></div>
             <div class="tools"><button type="button" id="proSave" class="btn primary">پاشەکەوتکردن</button><button type="button" id="proClose" class="btn ghost">داخستن</button></div>
@@ -4708,7 +4709,7 @@ const PRO={list:null,on:new Map(),loading:false,saving:false,drawn:'',base:'pro/
 function proLive(){return (PRO.list||[]).filter(it=>{const p=S.products.get(it.id);return p&&p.imgV===it.iv;});}
 function proDone(){const ids=new Set((PRO.list||[]).map(it=>it.id));return Array.from(S.products.values()).filter(p=>(p.imgS==='pro'||p.imgS==='pro-off')&&p.imgV&&(!PRO.list||ids.has(p.id)));}
 function proCount(){let n=0;for(const it of proLive())if(PRO.on.get(it.id))n++;return n;}
-function proLabel(){const n=proCount();const b=$('#proSave');if(!PRO.saving)b.textContent=n?'پاشەکەوتکردنی '+fmt(n)+' وێنە':'هیچ وێنەیەک هەڵنەبژێردراوە';b.disabled=!n||PRO.saving;}
+function proLabel(){const n=proCount();for(const b of [$('#proSave'),$('#proSave2')]){if(!PRO.saving)b.textContent=n?'پاشەکەوتکردنی '+fmt(n)+' وێنە':'هیچ وێنەیەک هەڵنەبژێردراوە';b.disabled=!n||PRO.saving;}}
 function paintPro(){
   if(S.role!=='owner')return;
   const res=$('#proRes'),live=proLive(),done=proDone();
@@ -4726,7 +4727,7 @@ function paintPro(){
       '<span class="pn">'+esc(p.name)+'</span>'+(it.src==='off'?'<span class="hint" style="font-size:12px">وێنەی نوێ لە Open Beauty Facts ـەوە</span>':'')+(it.ok?'':'<span class="pw">ئەم وێنەیە باش دەرنەچوو؛ باشترە وێنەیەکی نوێی بگریت.</span>')+'</label>';}).join('');
     L.scrollTop=y;
   }else{for(const c of $$('#proList [data-pro]'))c.checked=!!PRO.on.get(c.dataset.pro);}
-  $('#proSave').hidden=!live.length;proLabel();$('#proClose').disabled=PRO.saving;
+  $('#proSave').hidden=$('#proSave2').hidden=!live.length;proLabel();$('#proClose').disabled=PRO.saving;
 }
 async function proLoad(){
   if(PRO.loading)return;PRO.loading=true;const m=$('#proMsg');m.hidden=true;paintPro();
@@ -4760,11 +4761,11 @@ async function proWrite(items,folder,mark){
 async function proSave(){
   if(PRO.saving)return;
   const pick=proLive().filter(it=>PRO.on.get(it.id)).map(it=>it.id);if(!pick.length)return;const srcOf=new Map(PRO.list.map(it=>[it.id,it.src==='off'?'pro-off':'pro']));
-  PRO.saving=true;const btn=$('#proSave');busy(btn,true,'پاشەکەوت دەکرێت…');paintPro();
+  PRO.saving=true;const btn=$('#proSave'),btn2=$('#proSave2');busy(btn,true,'پاشەکەوت دەکرێت…');busy(btn2,true,'پاشەکەوت دەکرێت…');paintPro();
   let res={sent:0,pending:false};
   try{res=await proWrite(pick,'new',id=>srcOf.get(id)||'pro');toast(fmt(res.sent)+' وێنەی نوێ دانران'+(res.pending?'. کە ئینتەرنێت هاتەوە دەنێردرێن.':' و لە ماڵپەڕەکەش دەرکەوتن.'));}
   catch(e){toast('هەموو وێنەکان پاشەکەوت نەکران؛ دووبارە «پاشەکەوتکردن» دابگرە. '+errMsg(e),'error');}
-  finally{PRO.saving=false;if(btn.isConnected)busy(btn,false);PRO.drawn='';paintPro();}
+  finally{PRO.saving=false;if(btn.isConnected)busy(btn,false);if(btn2.isConnected)busy(btn2,false);PRO.drawn='';paintPro();}
 }
 async function proUndo(){
   if(PRO.saving)return;if(!PRO.list){await proLoad();if(!PRO.list)return;}
@@ -4775,10 +4776,10 @@ async function proUndo(){
   finally{PRO.saving=false;if(btn.isConnected)busy(btn,false);PRO.drawn='';paintPro();}
 }
 $('#proGo').addEventListener('click',proLoad);
-$('#proSave').addEventListener('click',proSave);
+$('#proSave').addEventListener('click',proSave);$('#proSave2').addEventListener('click',proSave);
 $('#proClose').addEventListener('click',()=>{if(PRO.saving)return;PRO.list=null;PRO.drawn='';$('#proList').innerHTML='';paintPro();});
-$('#proAll').addEventListener('click',()=>{for(const it of proLive())PRO.on.set(it.id,true);paintPro();});
-$('#proNone').addEventListener('click',()=>{for(const it of proLive())PRO.on.set(it.id,false);paintPro();});
+$('#proAll').addEventListener('click',()=>{const l=proLive();for(const it of l)PRO.on.set(it.id,true);paintPro();toast('هەموو '+fmt(l.length)+' وێنەکە هەڵبژێردران.');});
+$('#proNone').addEventListener('click',()=>{for(const it of proLive())PRO.on.set(it.id,false);paintPro();toast('هیچ وێنەیەک هەڵنەبژێردراوە.');});
 $('#proList').addEventListener('change',e=>{const c=e.target.closest('[data-pro]');if(!c)return;PRO.on.set(c.dataset.pro,c.checked);proLabel();});
 $('#proUndo').addEventListener('click',e=>{const b=e.currentTarget;arm(b,'دڵنیایت؟ دووبارە دابگرە',proUndo);});
 $('#offList').addEventListener('change',e=>{const c=e.target.closest('[data-off]');if(!c)return;const f=OFF.found[+c.dataset.off];if(f){f.on=c.checked;if(!OFF.saving)offSaveLabel();}});

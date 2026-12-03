@@ -214,6 +214,7 @@ textarea.inp{resize:vertical;min-height:64px;line-height:1.6;font-family:inherit
 .mtile[data-go="buy"] .mi{background:var(--wholesale-soft);color:var(--wholesale)}
 .mtile[data-go="staff"] .mi{background:var(--sunk);color:var(--ink)}
 .mtile[data-go="debtors"] .mi{background:var(--danger-soft);color:var(--danger)}
+.mtile[data-stats] .mi{background:var(--warn-soft);color:var(--warn)}
 /* products page: one big «new item» button, the rest small in two columns */
 #pHome{display:flex;flex-direction:column;gap:10px}
 .menu-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -521,6 +522,30 @@ button.prow:hover{background:var(--sunk)}
 @media (min-width:640px){.sheet{align-items:center}.sheet-card{border-radius:18px;padding:22px}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sheet-head h2{margin:0;font-family:var(--f-display);font-size:17px;font-weight:700}
+/* staff figures */
+.st-hint{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.st-list{display:flex;flex-direction:column;gap:10px}
+.st-card{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--surface);min-width:0}
+.st-card.sum{border-color:var(--ink);background:var(--sunk)}
+.st-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.st-head b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 16px;font-size:14px}
+.st-grid>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.st-grid>div>span:first-child{color:var(--muted)}
+.st-grid .neg{color:var(--danger)}
+.st-grid .rt{color:var(--retail)}
+.st-grid .wh{color:var(--wholesale)}
+.st-grid .pf{font-weight:700}
+.st-split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-split .half{border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-split .half small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-split .half b{font-size:19px;font-weight:700;line-height:1.3}
+.st-split .them{background:var(--warn-soft)}
+.st-split .them b{color:var(--warn)}
+.st-split .me{background:var(--ok-soft)}
+.st-split .me b{color:var(--ok)}
+.st-split .half.neg b{color:var(--danger)}
+.st-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .span2{grid-column:1/-1}
 .field.wh label{color:var(--wholesale);font-weight:600}
@@ -986,6 +1011,7 @@ window.FIREBASE_CONFIG = {
     <section id="tab-menu" class="sec" role="tabpanel" hidden>
       <div class="menu-grid">
         <button type="button" class="mtile" data-go="reports"><span class="mi"><svg><use href="#i-chart"/></svg></span><span class="mtx"><b>ڕاپۆرت</b><span class="msub">فرۆشتن، قازانج و خەرجی</span></span><svg class="chev"><use href="#i-next"/></svg></button>
+        <button type="button" class="mtile" data-go="reports" data-stats><span class="mi"><svg><use href="#i-people"/></svg></span><span class="mtx"><b>ئاماری شاگردەکان</b><span class="msub">فرۆشتن، گەڕاوە، جوملە و نیوەی قازانج</span></span><svg class="chev"><use href="#i-next"/></svg></button>
         <button type="button" class="mtile" data-go="debtors"><span class="mi"><svg><use href="#i-people"/></svg></span><span class="mtx"><b>قەرزارەکان</b><span class="msub">کڕیارانی قەرزدار و وەرگرتنی پارە</span><span class="mnote danger" id="mnReports" hidden></span></span><svg class="chev"><use href="#i-next"/></svg></button>
         <button type="button" class="mtile" data-go="buy"><span class="mi"><svg><use href="#i-truck"/></svg></span><span class="mtx"><b>کڕین</b><span class="msub">هاتنی کاڵا لە کۆمپانیا و قەرزی کۆمپانیاکان</span></span><svg class="chev"><use href="#i-next"/></svg></button>
         <button type="button" class="mtile" data-go="orders"><span class="mi"><svg><use href="#i-receipt"/></svg></span><span class="mtx"><b>داواکارییەکانی ماڵپەڕ</b><span class="msub">داواکاری کڕیاران لە ماڵپەڕەوە</span><span class="mnote warn" id="mnOrders" hidden></span></span><svg class="chev"><use href="#i-next"/></svg></button>
@@ -1233,7 +1259,7 @@ window.FIREBASE_CONFIG = {
             <div class="split-bar" id="splitBar"><i class="r" style="width:0"></i><i class="w" style="width:0"></i></div>
             <div class="legend"><span class="lg"><span class="sw r"></span>تاک <b id="lgR" class="num">0</b></span><span class="lg"><span class="sw w"></span>جوملە <b id="lgW" class="num">0</b></span></div>
           </div>
-          <div class="panel"><h3>فرۆشتن بەپێی فرۆشیار</h3><ul class="list5" id="bySeller"></ul></div>
+          <div class="panel"><div class="sec-h" style="margin-bottom:6px"><h3 style="margin:0">فرۆشتن بەپێی فرۆشیار</h3><button type="button" class="btn ghost sm" data-stats>ئاماری شاگردەکان</button></div><ul class="list5" id="bySeller"></ul></div>
           <div class="panel" id="daysPanel" hidden><h3>فرۆشتنی ڕۆژانە</h3><div class="drows" id="dRows"></div></div>
           <div class="panel"><h3>زۆرترین فرۆشراو</h3><ul class="list5" id="top5"></ul></div>
         </div>
@@ -1382,6 +1408,30 @@ window.FIREBASE_CONFIG = {
       <p id="xErr" class="ferr" hidden></p>
       <div class="sheet-actions"><button type="submit" id="xSave" class="btn primary">پاشەکەوتکردن</button><button type="button" class="btn ghost" data-xclose>داخستن</button></div>
     </form>
+  </div>
+
+  <!-- STAFF FIGURES SHEET (owner) -->
+  <div id="stSheet" class="sheet" hidden>
+    <div class="sheet-bg" data-stclose></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+      <div class="sheet-head"><h2 id="stTitle">ئاماری شاگردەکان</h2><button type="button" class="x" data-stclose aria-label="داخستن">×</button></div>
+      <div class="ranges" id="stRanges" role="group" aria-label="ماوە">
+        <button type="button" data-r="today" aria-pressed="false">ئەمڕۆ</button>
+        <button type="button" data-r="yesterday" aria-pressed="false">دوێنێ</button>
+        <button type="button" data-r="week" aria-pressed="false">٧ ڕۆژی ڕابردوو</button>
+        <button type="button" data-r="month" aria-pressed="false">ئەم مانگە</button>
+        <button type="button" data-r="lastmonth" aria-pressed="false">مانگی ڕابردوو</button>
+      </div>
+      <p id="stLabel" class="rlabel"></p>
+      <div class="field"><span class="flabel" id="stBaseL">نیوەکردنی قازانج</span>
+        <div class="cats" id="stBase" role="radiogroup" aria-labelledby="stBaseL">
+          <button type="button" role="radio" data-b="wh" aria-checked="true">سەرووی نرخی جوملە</button>
+          <button type="button" role="radio" data-b="cost" aria-checked="false">هەموو قازانجی تاک</button>
+        </div>
+        <p class="st-hint" id="stHint"></p>
+      </div>
+      <div class="st-list" id="stList"></div>
+    </div>
   </div>
 
   <!-- RECEIPT EDIT SHEET -->
@@ -2434,7 +2484,7 @@ async function checkout(){
     $('#customer').scrollIntoView({block:'center',behavior:'smooth'});return;
   }
   const now=Date.now(),id=genNo();
-  const items=S.cart.map(l=>{const {p,price}=lineInfo(l);return {pid:l.pid,name:p.name,barcode:p.barcode||'',qty:l.qty,price:price};});
+  const items=S.cart.map(l=>{const {p,price}=lineInfo(l),wh=Number(p.wholesale)||0;return Object.assign({pid:l.pid,name:p.name,barcode:p.barcode||'',qty:l.qty,price:price},wh>0?{wh:wh}:{});});
   const sale={at:now,day:dayKey(now),mode:S.mode,customer:customer,items:items,sub:t.sub,discount:t.discount,total:t.total,
     paid:Math.min(t.paid,t.total),debt:Math.round(debt),seller:S.user.uid,sellerName:S.myName,void:false,ts:serverTimestamp()};
   S.saving=true;updateTotals();$('#checkout').textContent='پاشەکەوت دەکرێت…';
@@ -2620,11 +2670,11 @@ const RT={ref:null,noRef:false,lines:[],range:'today',list:[],loaded:false,denie
 // What can still come back from a receipt, and at what price: the price paid, with its discount spread over the items.
 function buildRef(s){
   const sub=Number(s.sub)||0,total=Number(s.total)||0,f=sub>0?total/sub:1,back=s.returned||{},m=new Map();
-  for(const it of s.items||[]){const v=m.get(it.pid)||{pid:it.pid,name:it.name,barcode:it.barcode||'',sold:0,val:0};v.sold+=Number(it.qty)||0;v.val+=(Number(it.qty)||0)*(Number(it.price)||0);m.set(it.pid,v);}
+  for(const it of s.items||[]){const v=m.get(it.pid)||{pid:it.pid,name:it.name,barcode:it.barcode||'',sold:0,val:0,wh:0};if(!v.wh&&Number(it.wh)>0)v.wh=Number(it.wh);v.sold+=Number(it.qty)||0;v.val+=(Number(it.qty)||0)*(Number(it.price)||0);m.set(it.pid,v);}
   for(const v of m.values()){v.sold=rq(v.sold);v.returned=rq(Number(back[v.pid])||0);v.max=rq(Math.max(0,v.sold-v.returned));v.price=v.sold?Math.round(v.val/v.sold*f*100)/100:0;}
   // Refunded so far: the running total, or for receipts from before it was kept, the returned items at their prices.
   let prior=0;for(const v of m.values())prior+=v.returned*v.price;
-  return {id:s.id,at:s.at,mode:s.mode==='wholesale'?'wholesale':'retail',customer:s.customer||'',seller:s.sellerName||'',debt:debtOf(s),lines:m,
+  return {id:s.id,at:s.at,mode:s.mode==='wholesale'?'wholesale':'retail',customer:s.customer||'',seller:s.sellerName||'',sellerId:s.seller||'',web:!!s.web,debt:debtOf(s),lines:m,
     retTotal:typeof s.retTotal==='number'?s.retTotal:null,prior:Math.round(prior)};
 }
 function rtLeft(s){let n=0;for(const v of buildRef(s).lines.values())n+=v.max;return rq(n);}
@@ -2718,7 +2768,7 @@ function selectReceipt(s,prePid){
   if(s.void){toast('ئەم پسوولەیە هەڵوەشێنراوەتەوە.','error');return;}
   const R=buildRef(s);
   RT.ref=R;RT.noRef=false;
-  RT.lines=Array.from(R.lines.values()).map(v=>({pid:v.pid,name:v.name,barcode:v.barcode,price:v.price,qty:0,max:v.max,sold:v.sold,returned:v.returned}));
+  RT.lines=Array.from(R.lines.values()).map(v=>({pid:v.pid,name:v.name,barcode:v.barcode,price:v.price,wh:v.wh||0,qty:0,max:v.max,sold:v.sold,returned:v.returned}));
   // The item that was scanned to find the receipt is already marked as coming back.
   const pre=prePid&&RT.lines.find(l=>l.pid===prePid);if(pre&&pre.max>0){pre.qty=Math.min(1,pre.max);RT.flash=pre.pid;}
   renderRet();window.scrollTo(0,0);
@@ -2790,11 +2840,12 @@ async function rtFinish(){
   const lines=RT.lines.filter(l=>l.qty>0);if(!lines.length)return;
   if(R)for(const l of lines)if(l.qty>l.max+1e-9){rtLimit(l);return;}
   const {sub,cut}=rtTotals(),now=Date.now(),id=genNo();
-  const items=lines.map(l=>({pid:l.pid,name:l.name,barcode:l.barcode||'',qty:l.qty,price:l.price}));
+  const items=lines.map(l=>Object.assign({pid:l.pid,name:l.name,barcode:l.barcode||'',qty:l.qty,price:l.price},l.wh>0?{wh:l.wh}:{}));
   const rec={type:'return',at:now,day:dayKey(now),mode:R?R.mode:RT.mode,customer:R?R.customer:$('#rtCust').value.trim(),items:items,sub:sub,discount:0,total:sub,paid:sub,debt:0,
     seller:S.user.uid,sellerName:S.myName,void:false,ts:serverTimestamp()};
   // A return remembers its receipt and when that sale happened, so profit is undone at that day's cost.
-  if(R){rec.ref=R.id;rec.refAt=R.at;}
+  // …and whose sale it was, so the staff figures count it against that seller.
+  if(R){rec.ref=R.id;rec.refAt=R.at;if(R.sellerId)rec.refSeller=R.sellerId;if(R.web)rec.refWeb=true;}
   if(cut>0)rec.debtCut=cut;
   const btn=$('#rtFinish');RT.saving=true;busy(btn,true,'پاشەکەوت دەکرێت…');
   try{
@@ -2973,7 +3024,7 @@ async function sellOrder(o,paidRaw,btn){
   try{
     let id=o.id;try{if((await getDoc(doc(db,'sales',id))).exists())id=genNo();}catch(_){id=genNo();}
     const now=Date.now(),b=writeBatch(db);
-    b.set(doc(db,'sales',id),{at:now,day:dayKey(now),mode:orderPl(o)==='w'?'wholesale':'retail',customer:customer,items:lines.map(l=>({pid:l.pid,name:l.name,barcode:l.barcode||'',qty:l.qty,price:l.price})),
+    b.set(doc(db,'sales',id),{at:now,day:dayKey(now),mode:orderPl(o)==='w'?'wholesale':'retail',customer:customer,items:lines.map(l=>{const p=S.products.get(l.pid),wh=p?Number(p.wholesale)||0:0;return Object.assign({pid:l.pid,name:l.name,barcode:l.barcode||'',qty:l.qty,price:l.price},wh>0?{wh:wh}:{});}),
       sub:sub,discount:0,total:sub,paid:paid,debt:debt,seller:S.user.uid,sellerName:S.myName,void:false,ts:serverTimestamp(),web:o.id,phone:String(o.phone||'')});
     b.update(doc(db,'orders',o.id),{status:'sold',soldAt:now,soldBy:S.user.uid,sale:id});
     await commitSoft(b.commit());
@@ -4110,7 +4161,7 @@ $('#pExport').addEventListener('click',()=>{
 });
 
 /* ================= reports (owner) ================= */
-$$('.ranges button').forEach(b=>b.addEventListener('click',()=>{S.range=b.dataset.r;$$('.ranges button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));subscribeRange();}));
+$$('.ranges button').forEach(b=>b.addEventListener('click',()=>{S.range=b.dataset.r;$$('.ranges button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.r===b.dataset.r)));subscribeRange();}));
 function rangeBounds(r){
   const now=new Date(),t=dayKey(now);
   if(r==='yesterday'){const k=dayKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));return [k,k];}
@@ -4135,6 +4186,91 @@ function subscribeRange(){
 function isRet(s){return s.type==='return';}
 function sgn(s){return isRet(s)?-1:1;}
 function saleProfit(s){let p=0;const at=s.refAt||s.at;for(const it of s.items||[])p+=it.qty*(it.price-costAt(it.pid,at));return p-(s.discount||0);}
+// Staff figures: what each seller sold, what came back from their sales, and the profit split.
+// The shop keeps everything up to the wholesale price; what a retail sale made above it is shared half and half
+// (or, by choice, all of a retail sale's profit). Wholesale sales and website orders are the shop's alone.
+const ST={open:false,base:'wh'};
+try{if(localStorage.getItem('fcs.split.base')==='cost')ST.base='cost';}catch(_){}
+function whBase(it,at){
+  const w=Number(it.wh)||0;if(w>0)return w;
+  const p=S.products.get(it.pid),pw=p?Number(p.wholesale)||0:0;
+  return pw>0?pw:costAt(it.pid,at);
+}
+function shareable(s){
+  if(s.mode==='wholesale'||s.web||s.refWeb)return 0;
+  const at=s.refAt||s.at;let m=0;
+  for(const it of s.items||[])m+=(Number(it.qty)||0)*((Number(it.price)||0)-(ST.base==='cost'?costAt(it.pid,at):whBase(it,at)));
+  return Math.max(0,m-(Number(s.discount)||0));
+}
+function staffStats(sales){
+  const me=S.user?S.user.uid:'',byId=new Map(),m=new Map();
+  for(const s of S.debts||[])byId.set(s.id,s);for(const s of sales)byId.set(s.id,s);
+  const row=uid=>{let v=m.get(uid);if(!v){const st=S.staff.get(uid);v={uid,name:st&&st.name||'',own:!!me&&uid===me,n:0,t:0,rN:0,rT:0,rtT:0,rtN:0,wT:0,wN:0,webT:0,webN:0,profit:0,share:0};m.set(uid,v);}return v;};
+  for(const s of sales){
+    if(s.void)continue;
+    const ret=isRet(s),orig=ret&&s.ref?byId.get(s.ref):null;
+    const uid=ret?(s.refSeller||(orig&&orig.seller)||s.seller||'?'):(s.seller||'?'),v=row(uid);
+    if(!v.name)v.name=ret?((orig&&orig.sellerName)||''):(s.sellerName||'');
+    const g=sgn(s),t=Number(s.total)||0;
+    v.profit+=g*saleProfit(s);v.share+=g*shareable(s);
+    if(ret){v.rT+=t;v.rN++;continue;}
+    v.n++;v.t+=t;
+    if(s.web){v.webT+=t;v.webN++;}else if(s.mode==='wholesale'){v.wT+=t;v.wN++;}else{v.rtT+=t;v.rtN++;}
+  }
+  for(const v of m.values()){if(v.own){v.name='خۆت';v.share=0;}v.half=Math.round(v.share/2);v.mine=Math.round(v.profit-v.half);}
+  return Array.from(m.values()).sort((a,b)=>(a.own-b.own)||((b.t-b.rT)-(a.t-a.rT)));
+}
+function stRow(label,val,cls,sub){return '<div><span>'+label+(sub?' <small class="muted">('+sub+')</small>':'')+'</span><b class="num'+(cls?' '+cls:'')+'">'+val+'</b></div>';}
+function stCard(v){
+  const net=v.t-v.rT,nm=esc(v.name||'—');
+  let h='<div class="st-card"><div class="st-head"><b>'+nm+'</b><span class="chip">'+fmt(v.n)+' پسوولە</span></div><div class="st-grid">'+
+    stRow('فرۆشتن',fmt(v.t))+
+    stRow('گەڕاوە',v.rT?'−'+fmt(v.rT):'0',v.rT?'neg':'',v.rN?fmt(v.rN):'')+
+    stRow('تاک',fmt(v.rtT),'rt',v.rtN?fmt(v.rtN):'')+
+    stRow('جوملە',fmt(v.wT),'wh',v.wN?fmt(v.wN):'')+
+    (v.webN?stRow('ماڵپەڕ',fmt(v.webT),'',fmt(v.webN)):'')+
+    stRow('دوای گەڕاوە',fmt(net))+
+    stRow('قازانج',fmt(v.profit),'pf'+(v.profit<0?' neg':''))+
+    '</div>';
+  if(v.own)return h+'<p class="st-note">ئەمانە فرۆشتنی خۆتن؛ هەموو قازانجەکەی هی خۆتە.</p></div>';
+  h+='<div class="st-split"><div class="half them'+(v.half<0?' neg':'')+'"><small>بەشی '+nm+' (نیوە)</small><b class="num">'+fmt(v.half)+'</b></div>'+
+    '<div class="half me'+(v.mine<0?' neg':'')+'"><small>بەشی تۆ</small><b class="num">'+fmt(v.mine)+'</b></div></div>';
+  const kept=Math.round(v.profit-v.share);
+  h+='<p class="st-note">'+(ST.base==='cost'?'قازانجی فرۆشتنی تاک':'قازانجی تاک سەرووی نرخی جوملە')+' <b class="num">'+fmt(Math.round(v.share))+'</b> ÷ 2 = <b class="num">'+fmt(v.half)+'</b>'+
+    (ST.base==='cost'?' · قازانجی جوملە':' · قازانجی تا نرخی جوملە')+(v.webN?' و ماڵپەڕ':'')+' بۆ تۆ: <b class="num">'+fmt(kept)+'</b></p>';
+  return h+'</div>';
+}
+function renderStats(){
+  if(!ST.open)return;
+  $$('#stRanges button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===S.range)));
+  $$('#stBase [data-b]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.b===ST.base)));
+  $('#stHint').textContent=ST.base==='cost'
+    ?'هەموو قازانجی فرۆشتنی تاک (نرخی فرۆشتن − نرخی کڕین) نیوەی بۆ شاگردەکەیە و نیوەی بۆ تۆ. قازانجی جوملە و داواکاری ماڵپەڕ هەمووی هی تۆیە.'
+    :'تا نرخی جوملە هی تۆیە. ئەوەی فرۆشتنی تاک لە سەرووی نرخی جوملە قازانجی کردووە، نیوەی بۆ شاگردەکەیە و نیوەی بۆ تۆ. فرۆشتنی جوملە و داواکاری ماڵپەڕ نیوەی تێدا نییە. داشکاندن و گەڕاوە لە بەشەکە کەم دەکرێنەوە.';
+  $('#stLabel').textContent=$('#rLabel').textContent;
+  const el=$('#stList');
+  if(!S.salesLoaded){el.innerHTML='<p class="muted" style="margin:0">بار دەکرێت…</p>';return;}
+  const list=staffStats(S.sales);
+  if(!list.length){el.innerHTML='<p class="muted" style="margin:0">لەم ماوەیەدا هیچ فرۆشتنێک نییە.</p>';return;}
+  const all={t:0,rT:0,profit:0,half:0,mine:0};
+  for(const v of list){all.t+=v.t;all.rT+=v.rT;all.profit+=v.profit;all.half+=v.half;all.mine+=v.mine;}
+  const staffN=list.filter(v=>!v.own).length;
+  el.innerHTML='<div class="st-card sum"><div class="st-head"><b>کۆی گشتی</b><span class="chip">'+fmt(staffN)+' شاگرد</span></div><div class="st-grid">'+
+    stRow('دوای گەڕاوە',fmt(all.t-all.rT))+stRow('گەڕاوە',all.rT?'−'+fmt(all.rT):'0',all.rT?'neg':'')+stRow('قازانج',fmt(Math.round(all.profit)),'pf'+(all.profit<0?' neg':''))+'</div>'+
+    '<div class="st-split"><div class="half them'+(all.half<0?' neg':'')+'"><small>بەشی شاگردەکان</small><b class="num">'+fmt(all.half)+'</b></div><div class="half me'+(all.mine<0?' neg':'')+'"><small>بەشی تۆ</small><b class="num">'+fmt(all.mine)+'</b></div></div></div>'+
+    list.map(stCard).join('');
+}
+function openStats(){
+  if(S.role!=='owner')return;
+  ST.open=true;$('#stSheet').hidden=false;
+  if(S.range==='debts'){const b=$('#stRanges [data-r="today"]');if(b){b.click();return;}}
+  renderStats();
+}
+function closeStats(){ST.open=false;$('#stSheet').hidden=true;}
+$$('[data-stats]').forEach(b=>b.addEventListener('click',()=>setTimeout(openStats,0)));
+$$('[data-stclose]').forEach(b=>b.addEventListener('click',closeStats));
+$('#stSheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeStats();});
+$('#stBase').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;ST.base=b.dataset.b==='cost'?'cost':'wh';try{localStorage.setItem('fcs.split.base',ST.base);}catch(_){}renderStats();});
 function rangeSales(){const src=S.range==='debts'?S.debts.filter(s=>!s.void&&!isRet(s)):S.sales;return src.slice().sort((x,y)=>y.at-x.at);}
 function saleRow(s,showSeller,actions){
   const open=S.open.has(s.id),d=isRet(s)?0:debtOf(s),n=(s.items||[]).length,ret=isRet(s);
@@ -4201,6 +4337,7 @@ function renderReports(){
   // by seller
   const sel=new Map();for(const s of live){const k=s.seller||'?';const v=sel.get(k)||{name:s.sellerName||'—',t:0,n:0};v.t+=sgn(s)*(s.total||0);if(!isRet(s))v.n++;sel.set(k,v);}
   const sl=Array.from(sel.values()).sort((a,b)=>b.t-a.t);
+  renderStats();
   $('#bySeller').innerHTML=sl.length?sl.map(v=>'<li><span class="tn">'+esc(v.name)+'</span><span class="num">'+fmt(v.t)+'</span><span class="tq">'+fmt(v.n)+' پسوولە</span></li>').join(''):'<li class="muted" style="display:block;font-size:13px">هیچ فرۆشتنێک نییە.</li>';
   // daily
   const multi=['week','month','lastmonth'].includes(S.range);$('#daysPanel').hidden=!multi;
@@ -4401,7 +4538,7 @@ function eAddRender(){
 function eAddProduct(p){
   let i=E.items.findIndex(it=>it.pid===p.id);
   if(i>=0)E.items[i].qty=rq(E.items[i].qty+1);
-  else{E.items.push({pid:p.id,name:p.name,barcode:p.barcode||'',qty:1,price:unitPrice(p,E.s.mode)});i=E.items.length-1;}
+  else{E.items.push(Object.assign({pid:p.id,name:p.name,barcode:p.barcode||'',qty:1,price:unitPrice(p,E.s.mode)},Number(p.wholesale)>0?{wh:Number(p.wholesale)}:{}));i=E.items.length-1;}
   $('#eErr').hidden=true;renderEItems();
   const row=$('#eItems .erow[data-i="'+i+'"]');if(row){row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');}
   const t=$('#eAddRes [data-eadd="'+CSS.escape(p.id)+'"]');if(t){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}
@@ -4464,7 +4601,7 @@ $('#saleForm').addEventListener('submit',async e=>{
   if(!items.length)return err('لانیکەم یەک کاڵا پێویستە. بۆ لابردنی هەموو پسوولەکە «سڕینەوە» بەکاربهێنە.');
   const t=eTotals(),customer=$('#eCustomer').value.trim();
   if(t.debt>0&&!customer)return err('بۆ پسوولەی قەرز، ناوی کڕیار بنووسە.');
-  const s=E.s,clean=items.map(it=>({pid:it.pid,name:it.name,barcode:it.barcode||'',qty:it.qty,price:it.price}));
+  const s=E.s,clean=items.map(it=>Object.assign({pid:it.pid,name:it.name,barcode:it.barcode||'',qty:it.qty,price:it.price},Number(it.wh)>0?{wh:Number(it.wh)}:{}));
   const btn=$('#eSave');busy(btn,true,'پاشەکەوت دەکرێت…');
   try{
     const orig=await refDoc(s);

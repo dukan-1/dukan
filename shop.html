@@ -106,13 +106,6 @@ button{cursor:pointer}
 .subs .cat{min-height:36px;padding:4px 12px;font-size:13px;border:1px solid var(--hair);margin-inline-end:4px}
 .subs .cat::after{display:none}
 .subs .cat[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-/* women / men */
-.gens{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink)}
-.gen{min-height:44px;border:0;background:transparent;color:var(--ink);font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
-.gen+.gen{border-inline-start:1px solid var(--ink)}
-.gen svg{width:18px;height:18px;flex:none}
-@media (min-width:700px){.gens{width:min(520px,100%);margin-inline:auto}}
-.gen[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
 /* ---------- product grid: hairlines between cells, photos on stone ---------- */
 main{padding-top:28px;padding-bottom:48px}
@@ -359,10 +352,6 @@ body.has-list .ft{padding-bottom:120px}
 
 <div class="bar">
   <div class="wrap bar-in">
-    <div class="gens" id="gens" role="group" aria-label="بۆ کێ" hidden>
-      <button type="button" class="gen" data-g="w" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22M8.5 18.5h7"/></g></svg>ئافرەتان</button>
-      <button type="button" class="gen" data-g="m" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/></g></svg>پیاوان</button>
-    </div>
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20.5 20.5"/></g></svg>
       <label for="q" class="sr">گەڕان بە ناوی کاڵا</label>
@@ -529,7 +518,7 @@ let toastT;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;},2600);}
 
 /* ---------- state ---------- */
-const S={info:{name:'',wa:'',note:'',cats:[],map:''},cat:null,err:false,q:'',sort:'name',list:new Map(),open:null,fc:'',fs:'',fg:'',pl:null,plBad:false,deal:null};
+const S={info:{name:'',wa:'',note:'',cats:[],map:''},cat:null,err:false,q:'',sort:'name',list:new Map(),open:null,fc:'',fs:'',pl:null,plBad:false,deal:null};
 const LIST_KEY='shop.list.v1'+(PL_KIND?'.'+PL_KIND:''),WHO_KEY='shop.who.v1';
 // With a price list: its price (0 until it arrives, or when the shop left it out = ask in the shop); a link that
 // no longer works falls back to the retail price, and says so.
@@ -632,7 +621,7 @@ function paintItem(li,e){
 }
 function visible(){
   const words=fold(S.q).split(' ').filter(Boolean);
-  let list=items().filter(e=>e.ok&&genOk(e));   // what the shop has run out of is not shown; it comes back with new stock
+  let list=items().filter(e=>e.ok);   // what the shop has run out of is not shown; it comes back with new stock
   if(S.fc)list=list.filter(e=>e.c===S.fc);
   if(S.fc&&S.fs)list=list.filter(e=>e.s===S.fs);
   if(words.length)list=list.filter(e=>{const f=fold(e.n);return words.every(w=>f.includes(w));});
@@ -641,14 +630,6 @@ function visible(){
   else if(S.sort==='desc')list.sort((a,b)=>b.r-a.r||byName(a,b));
   else list.sort(byName);
   return list;
-}
-// Women / men: an item set for both (or not set yet) shows under either.
-function genOk(e){return !S.fg||!e.g||e.g===S.fg;}
-function paintGens(){
-  const has=items().some(e=>e.ok&&e.g);
-  if(!has)S.fg='';
-  $('#gens').hidden=!has;
-  document.querySelectorAll('#gens [data-g]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===S.fg)));
 }
 function skeleton(){
   grid.setAttribute('aria-busy','true');
@@ -662,7 +643,7 @@ function render(){
   const all=items(),list=visible();
   for(const id of Array.from(els.keys()))if(!entry(id)){if(io)io.unobserve(els.get(id));els.delete(id);}
   $('#count').textContent=all.length?(money(list.length)+' کاڵا'):'';
-  paintGens();paintCats();
+  paintCats();
   if(!all.length){grid.innerHTML='';st.hidden=false;st.innerHTML='<b>هێشتا هیچ کاڵایەک دانەنراوە.</b>کەمێکی تر سەردان بکەرەوە.';return;}
   if(!list.length){grid.innerHTML='';st.hidden=false;
     st.innerHTML=S.q?('<b>هیچ کاڵایەک بە «'+esc(S.q)+'» نەدۆزرایەوە'+(S.fc?' لەم بەشەدا':'')+'.</b>ناوێکی تر تاقی بکەرەوە'+(S.fc?'، یان «هەمووی» دابگرە':'')+'.'):(S.fc?'<b>ئێستا هیچ کاڵایەک لەم بەشەدا نییە.</b>«هەمووی» دابگرە بۆ بینینی هەموو کاڵاکان.':S.fg?'<b>ئێستا هیچ کاڵایەک لێرەدا نییە.</b>دووبارە «'+(S.fg==='w'?'ئافرەتان':'پیاوان')+'» دابگرە بۆ بینینی هەموو کاڵاکان.':'<b>ئێستا هیچ کاڵایەک بەردەست نییە.</b>دواتر سەردان بکەرەوە.');
@@ -688,7 +669,7 @@ function parseCats(raw){
 function okMap(u){try{const x=new URL(String(u||''));return x.protocol==='https:'&&/(^|\.)(google\.[a-z.]+|goo\.gl|g\.co|apple\.com)$/.test(x.hostname)?x.href:'';}catch(_){return '';}}
 // Only buttons (and sections) that have something in stock are shown.
 function paintCats(){
-  const inStock=items().filter(e=>e.ok&&genOk(e)),has=new Set(inStock.map(e=>e.c)),hasS=new Set(inStock.map(e=>e.c+'|'+e.s));
+  const inStock=items().filter(e=>e.ok),has=new Set(inStock.map(e=>e.c)),hasS=new Set(inStock.map(e=>e.c+'|'+e.s));
   const cats=(S.info.cats||[]).filter(c=>has.has(c.id));
   if(S.fc&&!cats.some(c=>c.id===S.fc)){S.fc='';S.fs='';}
   const box=$('#cats');box.hidden=!cats.length;
@@ -707,8 +688,6 @@ function toShelfTop(){const y=$('main').getBoundingClientRect().top+window.scrol
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c;
   if(S.fc===id&&id){S.fc='';}else S.fc=id;S.fs='';render();toShelfTop();
   const on=$('#cats [aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});});
-$('#gens').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;
-  S.fg=S.fg===b.dataset.g?'':b.dataset.g;render();toShelfTop();});
 $('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.fs=b.dataset.s;render();toShelfTop();
   const on=$('#subs [aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});});
 

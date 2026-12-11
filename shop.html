@@ -259,6 +259,14 @@ body.has-list .ft{padding-bottom:120px}
 .after{margin:0;font-size:14px;background:var(--stone);border:0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .empty-list{color:var(--muted);text-align:center;padding:24px 0;margin:0}
 
+
+/* the list's pointer to the form below: a soft band with a gently bobbing arrow */
+.toform{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-inline-start:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);padding:12px 14px;text-align:start;font-size:14px;line-height:1.6}
+.toform svg{width:20px;height:20px;flex:none;color:var(--gold);animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+.fields.glow{animation:glow 1.6s ease-out}
+@keyframes glow{0%,30%{background:var(--gold-soft);box-shadow:0 0 0 10px var(--gold-soft)}100%{background:transparent;box-shadow:0 0 0 10px transparent}}
+.fld input::placeholder,.fld textarea::placeholder{color:var(--muted);opacity:.75}
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--navy);color:var(--navy-ink);padding:10px 18px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);text-align:center;border-bottom:2px solid var(--gold)}
 
@@ -421,6 +429,7 @@ body.has-list .ft{padding-bottom:120px}
   <div class="scrim" data-close></div>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lTitle">
     <div class="sh"><h2 id="lTitle">لیستەکەم</h2><button type="button" class="x" data-close aria-label="داخستن">×</button></div>
+    <button type="button" class="toform" id="toForm" hidden><span>ناو، ژمارەی مۆبایل و ناونیشانەکەت لە خوارەوە بنووسە</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <ul class="lines" id="lines"></ul>
     <p class="warn" id="lWarn" hidden></p>
     <div class="tot" id="lTot"><span>کۆی گشتی</span><span><s class="was n" id="lWas" hidden></s><strong class="n" id="lTotal">0</strong><span class="cur">د.ع</span></span></div>
@@ -435,10 +444,10 @@ body.has-list .ft{padding-bottom:120px}
     </div>
     <div class="con" id="cOn" hidden><span>✓ کۆدی <b id="cName" dir="auto"></b> · نرخی جوملە</span><button type="button" class="btn plain" id="cOff">لابردن</button></div>
     <div class="fields" id="lFields">
-      <div class="fld"><label for="fName">ناو</label><input id="fName" autocomplete="name"></div>
-      <div class="fld"><label for="fPhone">ژمارەی مۆبایل</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel"></div>
-      <div class="fld wide"><label for="fAddr">ناونیشان</label><input id="fAddr" autocomplete="street-address"></div>
-      <div class="fld wide"><label for="fNote">تێبینی</label><textarea id="fNote" rows="2"></textarea></div>
+      <div class="fld"><label for="fName">ناو</label><input id="fName" autocomplete="name" placeholder="بۆ نموونە: ئاری محەمەد"></div>
+      <div class="fld"><label for="fPhone">ژمارەی مۆبایل</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXXX"></div>
+      <div class="fld wide"><label for="fAddr">ناونیشان</label><input id="fAddr" autocomplete="street-address" placeholder="شار، گەڕەک، نزیک چی؟"></div>
+      <div class="fld wide"><label for="fNote">تێبینی</label><textarea id="fNote" rows="2" placeholder="هەر شتێک، بۆ نموونە باشترین کات بۆ گەیاندن"></textarea></div>
     </div>
     <p class="warn" id="noWa" hidden>دوکان هێشتا ژمارەی WhatsApp ی دانەناوە.</p>
     <button type="button" class="btn wa" id="send">
@@ -735,7 +744,7 @@ function renderList(){
   const has=v.count>0,wa=!!S.info.wa;
   $('#noWa').hidden=wa;
   $('#send').disabled=!has||!wa;
-  $('#clear').hidden=!v.rows.length;$('#lTot').hidden=!v.rows.length;$('#lFields').hidden=!v.rows.length;
+  $('#clear').hidden=!v.rows.length;$('#lTot').hidden=!v.rows.length;$('#lFields').hidden=!v.rows.length;$('#toForm').hidden=!v.rows.length;
   const sc=v.rows.length?sentCode():'';if(sc){showCode(sc);$('#after').hidden=false;}
   if(!$('#after').hidden)$('#clear').hidden=true;
   if(fk){
@@ -827,6 +836,14 @@ grid.addEventListener('click',e=>{
   if(e.target.closest('[data-open]'))openProduct(id);
 });
 $('#openList').addEventListener('click',()=>{renderList();openSheet($('#lsheet'));});
+$('#toForm').addEventListener('click',()=>{
+  const f=$('#lFields'),card=f.closest('.card');
+  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollTo({top:card.scrollTop+f.getBoundingClientRect().top-card.getBoundingClientRect().top-16,behavior:smooth?'smooth':'auto'});
+  f.classList.remove('glow');void f.offsetWidth;f.classList.add('glow');
+  const first=['#fName','#fPhone','#fAddr'].map(x=>$(x)).find(x=>!x.value.trim());
+  if(first)setTimeout(()=>first.focus({preventScroll:true}),smooth?600:0);
+});
 $('#lines').addEventListener('change',e=>{const i=e.target.closest('[data-qin]');if(!i)return;const row=i.closest('.ln');if(!row)return;const n=typedQty(i.value);if(n)setQty(row.dataset.id,n);else i.value=String(S.list.get(row.dataset.id)||1);});
 $('#lines').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-qin]')){e.preventDefault();e.target.blur();}});
 $('#lines').addEventListener('focusin',e=>{const i=e.target.closest('[data-qin]');if(i)try{i.select();}catch(_){}});

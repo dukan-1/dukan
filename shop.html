@@ -119,6 +119,10 @@ body.has-list main{padding-bottom:124px}
 .pnote svg{width:19px;height:19px;flex:none;color:var(--gold);margin-top:3px}
 .pnote p{margin:0;font-size:15px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}
 .pnote p b{font-weight:700;color:var(--ink)}
+.pnote .nkey{display:flex;flex-direction:column;gap:6px;white-space:normal}
+.pnote .nkey span{position:relative;padding-inline-start:18px;font-family:var(--f-disp);font-size:16px;line-height:1.6;color:var(--ink)}
+.pnote .nkey span::before{content:"";position:absolute;inset-inline-start:2px;top:.72em;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.pnote .ndet{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
 .price{font-family:var(--f-num);font-weight:600;font-size:18px;color:var(--ink);white-space:nowrap}
 .after .code{display:block;margin-top:4px;font-family:var(--f-lat);letter-spacing:.08em}
 .after .code:empty{display:none}
@@ -737,13 +741,23 @@ function saveList(){const o={};for(const [k,v] of S.list)o[k]=v;store.set(LIST_K
 // The note: a line «پرسیار: وەڵام» shows its question in bold (the five answers the shop writes for each item).
 function paintNote(el,t){
   el.textContent='';
+  // ✦ lines: what matters most, shown first and larger; then the full details under a thin rule
+  const lines=String(t).split('\n'),key=lines.filter(x=>/^✦/.test(x.trim()));
+  if(key.length){
+    const k=document.createElement('span');k.className='nkey';
+    key.forEach(x=>{const r=document.createElement('span');r.textContent=x.trim().replace(/^✦\s*/,'');k.append(r);});
+    el.append(k);
+    const rest=lines.filter(x=>!/^✦/.test(x.trim())).join('\n').trim();
+    if(!rest)return;
+    const d=document.createElement('span');d.className='ndet';el.append(d);el=d;t=rest;
+  }
   String(t).split('\n').forEach((ln,i)=>{
     if(i)el.append('\n');
     const m=/^([^:：\n]{2,22})[:：]\s*(.+)$/.exec(ln);
     if(m){const b=document.createElement('b');b.textContent=m[1]+': ';el.append(b,m[2]);}else el.append(ln);
   });
 }
-function mk(id,e){const ok=e.ok===true||wsOn(),m=wsOn()?MAXQ:Number(e.m),r=priceOf(id,e),r0=Number(e.r)||0,b=plOn()?r:basePrice(id,e);return {id,n:e.n,r,b,why:!plOn()&&r>0&&r<b?'code':!plOn()&&r>0&&r<r0?'deal':'',r0:!plOn()&&r0>r&&r>0?r0:0,ok,m:ok?(m>0?Math.min(MAXQ,Math.floor(m)):MAXQ):0,iv:Number(e.iv)||0,c:String(e.c||''),s:String(e.s||''),g:e.g==='w'||e.g==='m'?e.g:'',t:typeof e.t==='string'?e.t.slice(0,600):'',a:Number(e.a)||0};}
+function mk(id,e){const ok=e.ok===true||wsOn(),m=wsOn()?MAXQ:Number(e.m),r=priceOf(id,e),r0=Number(e.r)||0,b=plOn()?r:basePrice(id,e);return {id,n:e.n,r,b,why:!plOn()&&r>0&&r<b?'code':!plOn()&&r>0&&r<r0?'deal':'',r0:!plOn()&&r0>r&&r>0?r0:0,ok,m:ok?(m>0?Math.min(MAXQ,Math.floor(m)):MAXQ):0,iv:Number(e.iv)||0,c:String(e.c||''),s:String(e.s||''),g:e.g==='w'||e.g==='m'?e.g:'',t:typeof e.t==='string'?e.t.slice(0,900):'',a:Number(e.a)||0};}
 function items(){const p=(S.cat&&S.cat.p)||{},out=[];for(const [id,e] of Object.entries(p)){if(e&&typeof e.n==='string'&&e.n.trim())out.push(mk(id,e));}return out;}
 function entry(id){const e=S.cat&&S.cat.p&&S.cat.p[id];return e&&typeof e.n==='string'&&e.n.trim()?mk(id,e):null;}
 

@@ -276,6 +276,17 @@ textarea.inp{resize:vertical;min-height:64px;line-height:1.6;font-family:inherit
   width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.35}
 .cchips button[aria-pressed="true"]{border-color:var(--retail);background:var(--retail-soft);color:var(--retail)}
 .cchips.sub{grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:6px;padding:10px;border-radius:16px;background:rgba(127,127,127,.07);border:1.5px dashed var(--line)}
+.fc-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fc-edit{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:34px}
+.fc-edit[aria-pressed="true"]{border-color:var(--retail);color:var(--retail);background:var(--retail-soft)}
+.cchips .cadd{border-style:dashed;color:var(--retail);background:transparent}
+.cedit{position:relative;display:flex;min-width:0}
+.cedit>button{flex:1;min-width:0;padding-inline-end:68px!important}
+.ce-ics{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.cchips .ce-ic{min-height:30px;min-width:30px;padding:0 6px;border-radius:10px;font-size:14px;line-height:1;color:var(--ink);background:var(--surface)}
+.cchips .ce-ic.del{color:var(--danger,#c0392b)}
+.cchips .ce-ic.armed{background:var(--danger,#c0392b);color:#fff;border-color:transparent;font-size:12px}
+#nameSheet{z-index:45}
 .cchips.sub .sublbl{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--ink)}
 .cchips.sub button{font-size:13px;min-height:40px;padding:6px 8px}
 .cchips.gen{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -687,6 +698,13 @@ button.prow:hover{background:var(--sunk)}
 .fimg-prev{width:88px;height:88px;flex:none;border-radius:var(--r-sm);border:1.5px dashed var(--line);background:var(--sunk);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center;padding:4px}
 .fimg-prev.has{border-style:solid;background:#fff;padding:0}
 .fimg-prev img{width:100%;height:100%;object-fit:contain;display:block}
+.fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
+.bstyles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.fbeau-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fbeau-res figure{margin:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+.fbeau-res img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.fbeau-res figcaption{font-size:12px;color:var(--muted);font-weight:700}
+#fBeauGo.work svg{animation:spin 1.2s linear infinite}
 .fimg-acts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .fimg-acts label.btn{cursor:pointer}
 /* photo and note by barcode */
@@ -1500,7 +1518,7 @@ window.FIREBASE_CONFIG = {
     <div class="sheet-bg" data-aiclose></div>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
       <div class="sheet-head"><h2 id="aiTitle">نووسینی تێبینی بۆ هەموو کاڵاکان</h2><button type="button" class="x" data-aiclose aria-label="داخستن">×</button></div>
-      <p class="hint" style="margin:0">بۆ هەر کاڵایەک کە وێنەی هەیە، لە وێنەکەوە وەڵامی ئەم پرسیارانە دەنووسرێت: ناوی چییە، بۆ چی باشە، بۆ کێ باشە، بەکارهێنانی چۆنە، چەندی تێدایە. ڕاستەوخۆ پاشەکەوت دەکرێت و لە ماڵپەڕ دەردەکەوێت. کاڵای بێ وێنە تێبینی بۆ نانووسرێت.</p>
+      <p class="hint" style="margin:0">بۆ هەر کاڵایەک کە وێنەی هەیە، لە وێنەکەوە تێبینییەک دەنووسرێت: لە سەرەوە ٢ تا ٣ دێڕی کورت بە گرینگترین شتەکان (✦)، لە خوارەوەشیان زانیاری تەواو: ناو، جۆر، بۆ چی باشە، تایبەتمەندییەکان، بۆ کێ باشە، بەکارهێنان، چەندی تێدایە و ئاگاداری. ڕاستەوخۆ پاشەکەوت دەکرێت و لە ماڵپەڕ دەردەکەوێت. کاڵای بێ وێنە تێبینی بۆ نانووسرێت.</p>
       <p id="aiCount" style="margin:0;font-weight:700"></p>
       <label class="chk"><input type="checkbox" id="aiRedo"> <span id="aiRedoTxt">تێبینییە کۆنەکانیش بە شێوەی نوێ بنووسەوە</span></label>
       <p class="hint" style="margin:0">هەر کاڵایەک چەند چرکەیەک دەخایەنێت؛ با ئەم پەڕەیە کراوە بێت. ئەگەر ڕاوەستا، دواتر دووبارە «دەست پێ بکە» دابگرە، لەو شوێنەوە بەردەوام دەبێت.</p>
@@ -1525,7 +1543,7 @@ window.FIREBASE_CONFIG = {
           <button type="button" id="mdDel" class="btn ghost sm" hidden>لابردنی وێنە</button>
         </div>
       </div>
-      <div class="field"><div class="nhead"><label for="mdNote">تێبینی بۆ موشتەری <span class="muted">(ئارەزوومەندانە)</span></label><button type="button" class="ainote" id="mdAiNote"><svg><use href="#i-spark"/></svg><span>نووسین لە وێنەوە</span></button></div><textarea id="mdNote" class="inp" rows="5" maxlength="600" placeholder="بۆ نموونە:&#10;ناوی: کرێمی قژی Gatsby&#10;بۆ چی باشە: ڕێکخستنی قژ بە درەوشانەوە&#10;بۆ کێ باشە: پیاوان&#10;بەکارهێنان: کەمێک بە قژی وشکدا بهێنە&#10;چەندی تێدایە: ٨٠ گرام"></textarea><span class="hint">کە وێنە دەگریت و تێبینی بەتاڵە، خۆی لە وێنەکەوە دەینووسێت. لە ماڵپەڕ بە دوگمەیەکی بچووکی «تێبینی» لەسەر کاڵاکە دەردەکەوێت.</span></div>
+      <div class="field"><div class="nhead"><label for="mdNote">تێبینی بۆ موشتەری <span class="muted">(ئارەزوومەندانە)</span></label><button type="button" class="ainote" id="mdAiNote"><svg><use href="#i-spark"/></svg><span>نووسین لە وێنەوە</span></button></div><textarea id="mdNote" class="inp" rows="9" maxlength="900" placeholder="بۆ نموونە:&#10;✦ جەلی قژی Gatsby بۆ ڕێکخستنی قژ بە درەوشانەوە&#10;✦ بۆ پیاوان، هەموو جۆرە قژێک&#10;✦ ٨٠ گرام&#10;&#10;ناوی: Gatsby Styling Gel&#10;بۆ چی باشە: …&#10;بەکارهێنان: …"></textarea><span class="hint">کە وێنە دەگریت و تێبینی بەتاڵە، خۆی لە وێنەکەوە دەینووسێت. لە ماڵپەڕ بە دوگمەیەکی بچووکی «تێبینی» لەسەر کاڵاکە دەردەکەوێت.</span></div>
       <p id="mdWebNote" class="mdweb" hidden></p>
       <p id="mdErr" class="msg" hidden></p>
       <div class="tools"><button type="button" id="mdNext" class="btn primary">پاشەکەوت و سکانی دواتر</button><button type="button" id="mdSave" class="btn ghost">پاشەکەوت</button></div>
@@ -1551,6 +1569,26 @@ window.FIREBASE_CONFIG = {
               <label class="btn ghost sm" for="fImgFile">لە گەلەری هەڵیبژێرە</label>
               <input type="file" id="fImgFile" accept="image/*" hidden>
               <button type="button" id="fImgDel" class="btn ghost sm" hidden>لابردن</button>
+              <button type="button" id="fImgAi" class="btn ghost sm ai-b" hidden><svg><use href="#i-spark"/></svg><span>جوانکردنی وێنە</span></button>
+            </div>
+          </div>
+          <div class="fbeau" id="fBeau" hidden>
+            <p class="hint" style="margin:0">باکگراوندی کۆن لادەبرێت و کاڵاکە دەخرێتە سەر باکگراوندێکی جوانی ستۆدیۆ. کاڵاکە خۆی وەک خۆی دەمێنێتەوە؛ پێش پاشەکەوتکردن سەیری بکە.</p>
+            <div class="cchips bstyles" id="fBeauStyles" role="group" aria-label="جۆری باکگراوند">
+              <button type="button" data-bs="ivory" aria-pressed="true">ستۆدیۆی کرێمی</button>
+              <button type="button" data-bs="marble" aria-pressed="false">مەڕمەڕی سپی</button>
+              <button type="button" data-bs="navy" aria-pressed="false">شینی تۆخی شاهانە</button>
+              <button type="button" data-bs="nature" aria-pressed="false">سروشتی و ڕووناک</button>
+            </div>
+            <div class="fbeau-res" id="fBeauRes" hidden>
+              <figure><img id="fBeauOld" alt=""><figcaption>ئێستا</figcaption></figure>
+              <figure><img id="fBeauNew" alt=""><figcaption>نوێ</figcaption></figure>
+            </div>
+            <p class="msg" id="fBeauMsg" hidden></p>
+            <div class="tools">
+              <button type="button" class="btn primary sm" id="fBeauGo"><svg><use href="#i-spark"/></svg><span>دروستکردن</span></button>
+              <button type="button" class="btn primary sm" id="fBeauUse" hidden>بەکارهێنانی وێنە نوێیەکە</button>
+              <button type="button" class="btn ghost sm" id="fBeauClose">داخستن</button>
             </div>
           </div>
         </div>
@@ -1559,10 +1597,10 @@ window.FIREBASE_CONFIG = {
         <div class="field"><label for="fStock">بڕی ناو کۆگا</label><input id="fStock" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         <div class="field wh"><label for="fWholesale">نرخی جوملە</label><input id="fWholesale" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         <div class="field rt"><label for="fRetail">نرخی تاک</label><input id="fRetail" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        <div class="field span2"><div class="nhead"><label for="fNote">تێبینی <span class="muted">(ئارەزوومەندانە)</span></label><button type="button" class="ainote" id="fAiNote"><svg><use href="#i-spark"/></svg><span>نووسین لە وێنەوە</span></button></div><textarea id="fNote" class="inp" rows="5" maxlength="600" placeholder="بۆ نموونە:&#10;ناوی: کرێمی قژی Gatsby&#10;بۆ چی باشە: ڕێکخستنی قژ بە درەوشانەوە&#10;بۆ کێ باشە: پیاوان&#10;بەکارهێنان: کەمێک بە قژی وشکدا بهێنە&#10;چەندی تێدایە: ٨٠ گرام"></textarea><span class="hint">کە وێنە دەگریت و تێبینی بەتاڵە، خۆی لە وێنەکەوە دەینووسێت. لە ماڵپەڕ دوگمەیەکی بچووکی «تێبینی» لەسەر کاڵاکە دەردەکەوێت؛ کڕیار کە دای بگرێت ئەم نووسینە دەبینێت.</span></div>
+        <div class="field span2"><div class="nhead"><label for="fNote">تێبینی <span class="muted">(ئارەزوومەندانە)</span></label><button type="button" class="ainote" id="fAiNote"><svg><use href="#i-spark"/></svg><span>نووسین لە وێنەوە</span></button></div><textarea id="fNote" class="inp" rows="9" maxlength="900" placeholder="بۆ نموونە:&#10;✦ جەلی قژی Gatsby بۆ ڕێکخستنی قژ بە درەوشانەوە&#10;✦ بۆ پیاوان، هەموو جۆرە قژێک&#10;✦ ٨٠ گرام&#10;&#10;ناوی: Gatsby Styling Gel&#10;بۆ چی باشە: …&#10;بەکارهێنان: …"></textarea><span class="hint">کە وێنە دەگریت و تێبینی بەتاڵە، خۆی لە وێنەکەوە دەینووسێت. لە ماڵپەڕ دوگمەیەکی بچووکی «تێبینی» لەسەر کاڵاکە دەردەکەوێت؛ کڕیار کە دای بگرێت ئەم نووسینە دەبینێت.</span></div>
         <div class="field span2"><label for="fMin">ئاگادارم بکەرەوە کاتێک بڕەکەی گەیشتە</label><input id="fMin" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="3"><span class="hint">کاتێک کۆگا گەیشتە ئەم ژمارەیە یان کەمتر، دەچێتە لیستی «کەم ماوە».</span></div>
         <label class="chk span2"><input type="checkbox" id="fWeb" checked> لە ماڵپەڕ پیشانی بدە</label>
-        <div class="field span2" id="fCatWrap"><span class="flabel">بەش لە ماڵپەڕ</span>
+        <div class="field span2" id="fCatWrap"><div class="fc-head"><span class="flabel">بەش لە ماڵپەڕ</span><button type="button" class="fc-edit" id="fCatEdit" aria-pressed="false" hidden>✎ دەستکاری</button></div>
           <div class="fcats"><div class="cchips" id="fCats" role="group" aria-label="دوگمە"></div><div class="cchips sub" id="fSubs" role="group" aria-label="بەش" hidden></div></div>
         </div>
         <div class="field span2" id="fGenWrap"><span class="flabel">بۆ کێ</span>
@@ -1851,7 +1889,7 @@ function applyPerms(){
   $$('[data-catp]').forEach(el=>{el.hidden=!canCats();});
   $$('[data-browse]').forEach(el=>{el.hidden=!canBrowse();});
   if(!canPrice()&&!$('#priceSheet').hidden)closePrice();
-  if(!canCats()&&!$('#nameSheet').hidden)closeName();
+  if(!canFormCats()&&!$('#nameSheet').hidden)closeName();
   if(!canCats()&&!$('#moveSheet').hidden)$('#moveSheet').hidden=true;
   if(!owner&&!S.perm.media&&!$('#mediaSheet').hidden)closeMedia();
   $$('[data-buytab]').forEach(el=>{el.hidden=!owner;});
@@ -3315,7 +3353,7 @@ function seedCats(){
   setDoc(doc(db,'pub','info'),{cats:DEFAULT_CATS},{merge:true}).catch(()=>{}).finally(()=>{catSeeding=false;});
 }
 async function saveCats(list,okMsg){
-  if(!canCats())return false;
+  if(!canFormCats())return false;
   const prev=S.cats;S.cats=list;catsChanged();
   try{await commitSoft(setDoc(doc(db,'pub','info'),{cats:list},{merge:true}));if(okMsg)toast(okMsg);return true;}
   catch(e){S.cats=prev;catsChanged();toast(errMsg(e),'error');return false;}
@@ -3326,21 +3364,51 @@ function catsChanged(){
 }
 /* ---------- product form ---------- */
 const FC={cat:'',sub:''};
+// Whoever adds items can also add, rename and remove the website's buttons and sections right here.
+const FCE={on:false};
+function canFormCats(){return canCats()||!!(S.perm&&S.perm.add);}
 function paintFormCats(){
-  const wrap=$('#fCatWrap');wrap.hidden=!S.cats.length;if(!S.cats.length)return;
+  const wrap=$('#fCatWrap'),can=canFormCats();wrap.hidden=!S.cats.length&&!can;if(wrap.hidden)return;
+  const ed=can&&FCE.on,eb=$('#fCatEdit');eb.hidden=!can||!S.cats.length;eb.setAttribute('aria-pressed',String(ed));eb.textContent=ed?'✓ تەواو':'✎ دەستکاری';
+  wrap.classList.toggle('editing',ed);
   if(FC.cat&&!catById(FC.cat)){FC.cat='';FC.sub='';}
-  $('#fCats').innerHTML='<button type="button" data-fc="" aria-pressed="'+(!FC.cat)+'">بێ بەش</button>'+
-    S.cats.map(c=>'<button type="button" data-fc="'+esc(c.id)+'" aria-pressed="'+(FC.cat===c.id)+'">'+esc(c.n)+'</button>').join('');
-  const c=catById(FC.cat),fs=$('#fSubs');fs.hidden=!(c&&c.subs.length);
-  if(c&&c.subs.length)fs.innerHTML='<span class="sublbl">بەشەکانی ناو «'+esc(c.n)+'» <span class="muted">(ئارەزوومەندانە)</span></span>'+c.subs.map(x=>'<button type="button" data-fs="'+esc(x.id)+'" aria-pressed="'+(FC.sub===x.id)+'">'+esc(x.n)+'</button>').join('');
+  if(FC.sub&&!subById(FC.cat,FC.sub))FC.sub='';
+  const chip=(attr,id,name,on,k)=>{
+    const b='<button type="button" '+attr+'="'+esc(id)+'" aria-pressed="'+on+'">'+esc(name)+'</button>';
+    if(!ed||!id)return b;
+    return '<span class="cedit">'+b+'<span class="ce-ics"><button type="button" class="ce-ic" data-'+k+'ren="'+esc(id)+'" aria-label="گۆڕینی ناوی «'+esc(name)+'»">✎</button>'+
+      '<button type="button" class="ce-ic del" data-'+k+'del="'+esc(id)+'" aria-label="سڕینەوەی «'+esc(name)+'»">×</button></span></span>';};
+  $('#fCats').innerHTML=chip('data-fc','','بێ بەش',!FC.cat,'c')+S.cats.map(c=>chip('data-fc',c.id,c.n,FC.cat===c.id,'c')).join('')+
+    (can?'<button type="button" class="cadd" data-fcadd>+ دوگمەی نوێ</button>':'');
+  const c=catById(FC.cat),fs=$('#fSubs');fs.hidden=!(c&&(c.subs.length||can));
+  if(!fs.hidden)fs.innerHTML='<span class="sublbl">بەشەکانی ناو «'+esc(c.n)+'» <span class="muted">(ئارەزوومەندانە)</span></span>'+
+    c.subs.map(x=>chip('data-fs',x.id,x.n,FC.sub===x.id,'s')).join('')+(can?'<button type="button" class="cadd" data-fsadd>+ بەشی نوێ</button>':'');
 }
+$('#fCatEdit').addEventListener('click',()=>{FCE.on=!FCE.on;paintFormCats();});
+function fcAdd(){askName('دوگمەی نوێ','',async n=>{const id=newCatId();
+  if(await saveCats(S.cats.concat([{id,n,subs:[]}]),'دوگمەی «'+n+'» زیاد کرا.')){FC.cat=id;FC.sub='';paintFormCats();}});}
+function fsAdd(){const c=catById(FC.cat);if(!c)return;askName('بەشی نوێ لە «'+c.n+'»','',async n=>{const id=newCatId();
+  if(await saveCats(S.cats.map(k=>k.id===c.id?Object.assign({},k,{subs:k.subs.concat([{id,n}])}):k),'بەشی «'+n+'» زیاد کرا.')){FC.sub=id;paintFormCats();}});}
 // For whom: women, men or both (both also for items never set). A new one in «کاڵای نوێ» keeps the last choice.
 const GENS=['w','m','b'],GEN_N={w:'ئافرەتان',m:'پیاوان',b:'هەردووک'};
 const FG={v:'b'};
 function paintFormGen(){$$('#fGen [data-fg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fg===FG.v)));}
 $('#fGen').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(!b)return;FG.v=b.dataset.fg;paintFormGen();});
-$('#fCats').addEventListener('click',e=>{const b=e.target.closest('[data-fc]');if(!b)return;const id=b.dataset.fc;if(FC.cat!==id){FC.cat=id;FC.sub='';}paintFormCats();});
-$('#fSubs').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;FC.sub=FC.sub===b.dataset.fs?'':b.dataset.fs;paintFormCats();});
+$('#fCats').addEventListener('click',e=>{
+  let x;
+  if(e.target.closest('[data-fcadd]')){fcAdd();return;}
+  if((x=e.target.closest('[data-cren]'))){const c=catById(x.dataset.cren);if(!c)return;askName('گۆڕینی ناوی دوگمە',c.n,n=>saveCats(S.cats.map(k=>k.id===c.id?Object.assign({},k,{n}):k),'ناوەکە گۆڕا.'));return;}
+  if((x=e.target.closest('[data-cdel]'))){const c=catById(x.dataset.cdel);if(!c)return;
+    arm(x,'سڕینەوە؟',()=>saveCats(S.cats.filter(k=>k.id!==c.id),'دوگمەی «'+c.n+'» سڕایەوە؛ کاڵاکانی بوون بە بێ بەش.'));return;}
+  const b=e.target.closest('[data-fc]');if(!b)return;const id=b.dataset.fc;if(FC.cat!==id){FC.cat=id;FC.sub='';}paintFormCats();});
+$('#fSubs').addEventListener('click',e=>{
+  let x;const c=catById(FC.cat);
+  if(e.target.closest('[data-fsadd]')){fsAdd();return;}
+  if(c&&(x=e.target.closest('[data-sren]'))){const y=subById(c.id,x.dataset.sren);if(!y)return;
+    askName('گۆڕینی ناوی بەش',y.n,n=>saveCats(S.cats.map(k=>k.id===c.id?Object.assign({},k,{subs:k.subs.map(z=>z.id===y.id?{id:z.id,n}:z)}):k),'ناوەکە گۆڕا.'));return;}
+  if(c&&(x=e.target.closest('[data-sdel]'))){const y=subById(c.id,x.dataset.sdel);if(!y)return;
+    arm(x,'سڕینەوە؟',()=>saveCats(S.cats.map(k=>k.id===c.id?Object.assign({},k,{subs:k.subs.filter(z=>z.id!==y.id)}):k),'بەشی «'+y.n+'» سڕایەوە.'));return;}
+  const b=e.target.closest('[data-fs]');if(!b)return;FC.sub=FC.sub===b.dataset.fs?'':b.dataset.fs;paintFormCats();});
 /* ---------- the manager: buttons, sections, and moving products ---------- */
 // mode: 'list' (all buttons) · 'sec' (the products of one button/section, or of none) · 'pick' (choose products to put in it)
 const CM={mode:'list',c:'',s:'',sel:new Set(),q:'',onlyNone:true};
@@ -3843,9 +3911,9 @@ function paintImg(){
   const box=$('#fImgPrev');
   if(FI.data){box.classList.add('has');box.innerHTML='<img alt="" src="'+esc(FI.data)+'">';}
   else{box.classList.remove('has');box.innerHTML='<span>'+(FI.loading?'بار دەکرێت…':'وێنە نییە')+'</span>';}
-  $('#fImgDel').hidden=!FI.data;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
+  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
 }
-function resetImg(){FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
+function resetImg(){beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
 async function shrinkImage(file){
   const url=URL.createObjectURL(file);
   try{
@@ -3872,6 +3940,80 @@ async function fImgPick(e){
 $('#fImgCam').addEventListener('change',fImgPick);
 $('#fImgFile').addEventListener('change',fImgPick);
 $('#fImgDel').addEventListener('click',()=>{FI.data=null;FI.changed=true;paintImg();});
+
+/* ---------- a beautiful backdrop for the product photo, made by an image model; the owner sees it before it is used ---------- */
+const AI_IMG_MODELS=['gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-3-pro-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'];
+let AIM_AT=0;
+const BEAU={style:'ivory',busy:false,out:null,gen:0};
+const BEAU_STYLES={
+  ivory:'a seamless warm ivory-to-soft-beige studio backdrop with gentle light falloff; the product stands on a smooth cream-coloured round podium; soft natural contact shadow',
+  marble:'a polished white Carrara marble surface with soft grey veins, in front of a softly blurred warm beige wall; soft daylight from the side; a delicate natural shadow',
+  navy:'a deep navy-blue luxury studio backdrop with a soft spotlight from above; the product stands on a glossy dark surface with a faint mirror reflection; a thin warm golden rim light',
+  nature:'a bright airy scene: a light sand-coloured stone surface with softly blurred green leaves and warm morning sunlight in the background; gentle shadow'};
+function beauPrompt(style,name){
+  return 'Professional e-commerce product photograph. Take the product from this photo and place it in a new scene: '+BEAU_STYLES[style]+'.\n'+
+    'Very important: keep the product itself exactly as it is in the photo: the same shape, proportions, colours, logo, label text and packaging. '+
+    'Do not redraw, translate, add or remove any text on it. Remove everything else from the original photo (hands, table, paper, other objects, the old background).\n'+
+    'Place the product upright and centred, filling about 70% of the image height, sharp and well lit, photorealistic. Portrait 3:4 framing. '+
+    'No added text, no watermark, no extra products, no people.\n'+
+    'The shop calls this item: «'+String(name||'').slice(0,80)+'».';
+}
+async function imgPart(img){
+  const m=/^data:([^;,]+);base64,(.*)$/.exec(img||'');if(m)return {mimeType:m[1],data:m[2]};
+  try{const r=await fetch(img);if(!r.ok)throw 0;const b=await r.blob();return {mimeType:b.type||'image/jpeg',data:await blob64(b)};}
+  catch(_){const e=new Error('photo');e.aiImg=true;throw e;}
+}
+function imgOut(res){
+  const r=res&&res.response;let parts=[];
+  try{parts=((r.candidates||[])[0].content.parts)||[];}catch(_){}
+  const p=parts.find(x=>x&&x.inlineData&&/^image\//.test(x.inlineData.mimeType||''));
+  return p?'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data:null;
+}
+async function aiBeautify(img,style,name){
+  const part=await imgPart(img);
+  const {ai,M}=await aiLoad();
+  const IMAGE=(M.ResponseModality&&M.ResponseModality.IMAGE)||'IMAGE';
+  for(let i=AIM_AT;i<AI_IMG_MODELS.length;i++){
+    try{
+      const model=M.getGenerativeModel(ai,{model:AI_IMG_MODELS[i],generationConfig:{responseModalities:[IMAGE]}});
+      const res=await model.generateContent([beauPrompt(style,name),{inlineData:part}]);
+      const out=imgOut(res);if(!out){const e=new Error('no image');e.noImg=true;throw e;}
+      AIM_AT=i;return out;
+    }catch(e){
+      const t=String(e&&(e.message||e.code)||e);
+      if(!e.noImg&&/not.?found|404|not supported for|unsupported model|is not available|does not support|limit:\s*0\b/i.test(t)&&i<AI_IMG_MODELS.length-1)continue;
+      throw e;
+    }
+  }
+}
+function beauErr(e){
+  const t=String(e&&(e.message||e.code)||e);
+  if(e&&e.noImg)return 'وێنەیەکی نوێ دروست نەکرا. دووبارە هەوڵ بدەرەوە، یان جۆرێکی تری باکگراوند هەڵبژێرە.';
+  if(/billing|free.?tier|paid|limit:\s*0\b|pay.?as.?you.?go|blaze/i.test(t))return 'دروستکردنی وێنە پێویستی بە پلانی Blaze (پارەدان بە پێی بەکارهێنان) لە Firebase هەیە. لە Firebase پلانەکە بگۆڕە، پاشان دووبارە هەوڵ بدەرەوە.'+aiWhy(e);
+  return aiErrText(e);
+}
+function beauMsg(t){const m=$('#fBeauMsg');m.textContent=t||'';m.hidden=!t;}
+function beauReset(){BEAU.gen++;BEAU.out=null;BEAU.busy=false;$('#fBeau').hidden=true;$('#fBeauRes').hidden=true;$('#fBeauUse').hidden=true;beauMsg('');beauBusy(false);}
+function beauBusy(on){const b=$('#fBeauGo');b.disabled=on;b.classList.toggle('work',on);b.querySelector('span').textContent=on?'دروست دەکرێت… (تا ٣٠ چرکە)':(BEAU.out?'دووبارە دروستکردن':'دروستکردن');}
+function beauPaintStyles(){$$('#fBeauStyles [data-bs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bs===BEAU.style)));}
+$('#fImgAi').addEventListener('click',()=>{const p=$('#fBeau');p.hidden=!p.hidden;if(!p.hidden){beauPaintStyles();p.scrollIntoView({block:'nearest',behavior:'smooth'});}});
+$('#fBeauClose').addEventListener('click',()=>{if(!BEAU.busy)beauReset();});
+$('#fBeauStyles').addEventListener('click',e=>{const b=e.target.closest('[data-bs]');if(!b||BEAU.busy)return;BEAU.style=b.dataset.bs;beauPaintStyles();});
+$('#fBeauGo').addEventListener('click',async()=>{
+  if(BEAU.busy||!FI.data)return;
+  const id=S.editing,src=FI.data,gen=++BEAU.gen;BEAU.busy=true;beauMsg('');beauBusy(true);
+  try{
+    const out=await aiBeautify(src,BEAU.style,$('#fName').value.trim());
+    const small=await shrinkImage(await (await fetch(out)).blob());
+    if(gen!==BEAU.gen||S.editing!==id||$('#sheet').hidden)return;
+    BEAU.out=small;$('#fBeauOld').src=src;$('#fBeauNew').src=small;$('#fBeauRes').hidden=false;$('#fBeauUse').hidden=false;
+  }catch(e){if(gen===BEAU.gen)beauMsg(beauErr(e));}
+  finally{if(gen===BEAU.gen){BEAU.busy=false;beauBusy(false);}}
+});
+$('#fBeauUse').addEventListener('click',()=>{
+  if(!BEAU.out)return;FI.data=BEAU.out;FI.changed=true;paintImg();
+  beauReset();toast('وێنە نوێیەکە دانرا. بۆ هەڵگرتنی، «پاشەکەوتکردن» دابگرە.');
+});
 function openSheet(id,preset,addAfter){
   const owner=S.role==='owner';
   if(!owner&&!S.perm.add)return;
@@ -4941,10 +5083,10 @@ function prodTabOk(){return S.role==='owner'||!!(S.perm.add||S.perm.media||S.per
 function canPrice(){return S.role==='owner'||!!S.perm.price;}
 function canBrowse(){return S.role==='owner'||!!(S.perm.add||S.perm.price);}
 // A customer note: up to five short lines (name, what for, who for, how to use, how much), so up to 600 letters.
-const NOTE_MAX=600;
+const NOTE_MAX=900;
 function hasNote(p){return !!p&&typeof p.note==='string'&&!!p.note.trim();}
 // written in the five-answer way (by the photo reader, or by hand the same way)
-function fullNote(p){return hasNote(p)&&/بۆ چی باشە\s*[:：]/.test(p.note);}
+function fullNote(p){return hasNote(p)&&/^✦/m.test(p.note)&&/بەکارهێنان\s*[:：]/.test(p.note);}
 function cleanNote(t){return String(t||'').replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,NOTE_MAX);}
 function mdErr(t){const e=$('#mdErr');e.textContent=t||'';e.hidden=!t;}
 function mdPaint(){
@@ -5093,21 +5235,26 @@ function aiLoad(){
     .catch(e=>{AIP=null;e.aiLoad=true;throw e;});
   return AIP;
 }
-// The five answers the shop wants on every item, one per line, each starting with its question.
-const AI_LABELS=['ناوی','بۆ چی باشە','بۆ کێ باشە','بەکارهێنان','چەندی تێدایە'];
+// Every note has two parts in one text: a few short lines with what matters most (each starting with ✦),
+// an empty line, then the full details, one labelled line each.
+const AI_LABELS=['ناوی','جۆر','بۆ چی باشە','تایبەتمەندییەکان','بۆ کێ باشە','بەکارهێنان','چەندی تێدایە','ئاگاداری'];
 function aiPrompt(name){
   return 'You write a product note for the customers of a shop in Kurdistan (Iraq) that sells men\'s grooming and barber products, perfumes and cosmetics.\n'+
-    'Look at the photo and identify the product. Then answer these five questions, each on its own line, in Kurdish Sorani (Arabic script), '+
-    'starting each line with exactly the label shown, then a colon:\n'+
-    'ناوی: the product\'s name and brand, as printed (Latin letters are fine for brand names)\n'+
-    'بۆ چی باشە: what it does or what it is for\n'+
-    'بۆ کێ باشە: who it is for (men, women or both; skin or hair type if printed)\n'+
-    'بەکارهێنان: how to use it, in one short sentence\n'+
-    'چەندی تێدایە: the size, volume, weight or count, as printed (for example ١٠٠ مل، ١٥٠ گرام، ١٢ دانە)\n'+
-    'Rules: read what is printed first. For what it is for, who it is for and how to use it you may use common knowledge about this kind of product, '+
-    'said simply. Never invent specific claims that are not printed (ingredients, percentages, country, certificates). '+
-    'If a line cannot be answered reliably (for example the size is not visible), leave that line out. Each answer at most 12 words. '+
-    'No prices, no praise, no emojis, no markdown. Reply with the lines only.\n'+
+    'Look at the photo and identify the product. Write everything in Kurdish Sorani (Arabic script); brand and product names may stay in Latin letters.\n'+
+    'PART 1, the most important things: 2 or 3 short lines, each starting with "✦ " (at most 10 words each): what it is and its main benefit, who it is for, and the size if visible.\n'+
+    'Then one empty line.\n'+
+    'PART 2, the full details: these lines, each starting with exactly the label shown and a colon, in this order:\n'+
+    'ناوی: the product\'s full name and brand, as printed\n'+
+    'جۆر: what kind of product it is (for example جەلی قژ، کرێمی دەموچاو، بۆنی پیاوان)\n'+
+    'بۆ چی باشە: what it does, one or two sentences\n'+
+    'تایبەتمەندییەکان: its notable features as printed on the pack (hold, scent, finish, skin type...), comma-separated\n'+
+    'بۆ کێ باشە: who it is for (men, women or both; skin or hair type)\n'+
+    'بەکارهێنان: how to use it, one or two short sentences\n'+
+    'چەندی تێدایە: size, volume, weight or count as printed (for example ١٠٠ مل، ١٥٠ گرام، ١٢ دانە)\n'+
+    'ئاگاداری: only a common general precaution for this kind of product if there is one (for example keep away from eyes), otherwise leave this line out\n'+
+    'Rules: read what is printed first; for what it is for, who it is for and how to use it you may use common knowledge about this kind of product, said simply. '+
+    'Never invent specific claims that are not printed (ingredients, percentages, country, certificates). If a line cannot be answered reliably, leave it out. '+
+    'No prices, no praise words, no emojis other than ✦, no markdown. Reply with the two parts only, at most 700 characters in all.\n'+
     'If the photo does not show a product, reply with just: -\n'+
     'The shop calls this item: «'+String(name||'').slice(0,80)+'» (use this to understand the photo).';
 }
@@ -5115,11 +5262,18 @@ function aiClean(t){
   t=String(t||'').replace(/\r/g,'').replace(/[*#`_>]+/g,'').trim();
   t=t.replace(/^(note|تێبینی)\s*[:：]\s*/i,'').replace(/^["«“'\s]+|["»”'\s]+$/g,'').trim();
   if(!t||/^[-–—.\s]*$/.test(t))return '';
-  const lines=t.split('\n').map(x=>x.replace(/^\s*(?:[-–—•·]+|\d+[.)])\s*/,'').replace(/[ \t]+/g,' ').trim())
-    .map(x=>x.replace(/^(ناو|ناوەکەی)\s*[:：]/,'ناوی:').replace(/^چەندی تێدایە\s*[؟?]?\s*[:：]/,'چەندی تێدایە:'))
+  const key=[],det=[];
+  for(let x of t.split('\n')){
+    x=x.replace(/[ \t]+/g,' ').trim();if(!x)continue;
+    if(/^(?:✦|[-–—•·]|\d+[.)])/.test(x)&&!/^[^:：]{2,24}[:：]/.test(x.replace(/^(?:✦|[-–—•·]+|\d+[.)])\s*/,''))){
+      const v=x.replace(/^(?:✦|[-–—•·]+|\d+[.)])\s*/,'').trim();if(v&&key.length<3)key.push('✦ '+v);continue;}
+    x=x.replace(/^(?:[-–—•·]+|\d+[.)])\s*/,'').replace(/^(ناو|ناوەکەی)\s*[:：]/,'ناوی:').replace(/^چەندی تێدایە\s*[؟?]?\s*[:：]/,'چەندی تێدایە:');
     // a question left without an answer is dropped
-    .filter(x=>x&&!/[:：]\s*(?:[-–—]|نەزانراو|نازانرێت|دیار نییە|unknown)?\s*[.。]?$/i.test(x));
-  return lines.slice(0,6).join('\n').slice(0,NOTE_MAX).trim();
+    if(/[:：]\s*(?:[-–—]|نەزانراو|نازانرێت|دیار نییە|unknown)?\s*[.。]?$/i.test(x))continue;
+    if(det.length<9)det.push(x);
+  }
+  const out=(key.length?key.join('\n')+(det.length?'\n\n':''):'')+det.join('\n');
+  return out.slice(0,NOTE_MAX).trim();
 }
 function aiText(res){
   const r=res&&res.response;if(!r)return '';
@@ -5322,12 +5476,17 @@ $('#aiSheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeAiAll();})
 // ask for (the stock, but never more than 50), photo. Wholesale and purchase prices, sales and everything else never leave the app.
 const PUB_MAXQ=50;
 function pubStock(st){const ok=st>0;return {ok:ok,m:ok?Math.max(1,Math.min(PUB_MAXQ,Math.floor(st))):0};}
+// The website's catalog is one document (at most 1 MB): when the notes together would pass ~800 KB, only their
+// key lines go to the website (the full note stays in the app).
+let PUB_SHORT=false;
+function pubSizeCheck(){let n=0;for(const p of S.products.values())if(p.web!==false)n+=220+(typeof p.note==='string'?p.note.length*2:0);PUB_SHORT=n>800000;}
 function pubWanted(p){
   if(!p||p.web===false||!String(p.name||'').trim())return null;
   const k=pubStock(typeof p.stock==='number'?p.stock:0);
   const w={n:String(p.name),r:Number(p.retail)||0,ok:k.ok,m:k.m,iv:Number(p.imgV)||0,c:String(p.cat||''),s:String(p.cat&&p.sub||'')};
   // the customer note (always written, empty when there is none, so removing a note also clears it on the website)
   w.t=typeof p.note==='string'?p.note.trim().slice(0,NOTE_MAX):'';
+  if(PUB_SHORT&&w.t.includes('\n\n'))w.t=w.t.slice(0,w.t.indexOf('\n\n'));
   if(p.gen==='w'||p.gen==='m')w.g=p.gen;   // women or men only; both (or not set) shows under either
   if(Number(p.added)>0)w.a=Math.floor(Number(p.added)/864e5);   // the day it was first added, for the website's "new" tab
   return w;
@@ -5422,6 +5581,7 @@ function schedulePubSync(){if(S.role!=='owner')return;clearTimeout(pubTimer);pub
 async function pubSync(){
   if(S.role!=='owner'||!S.prodLoaded||!S.pubLoaded||!S.shopLoaded||!navigator.onLine)return;
   if(pubBusy){schedulePubSync();return;}
+  pubSizeCheck();
   const cur=(S.pub&&S.pub.p)||{},ch={};let n=0;
   for(const p of S.products.values()){const w=pubWanted(p),c=cur[p.id];if(!w){if(c){ch[p.id]=deleteField();n++;}}else if(!samePub(c,w)){ch[p.id]=w;n++;}}
   for(const id of Object.keys(cur))if(!S.products.has(id)){ch[id]=deleteField();n++;}

@@ -9,10 +9,12 @@
 <meta name="theme-color" content="#0A1322" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@500;600&display=swap">
+<link rel="preload" href="fonts/peshang-des.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/shasenem.ttf" as="font" type="font/ttf" crossorigin>
 <style>
+/* The shop's two Kurdish faces: Peshang Des (thin, airy) for names, headings and prices; Shasenem (sturdy) for everything you read or tap. */
+@font-face{font-family:"Peshang Des";src:url(fonts/peshang-des.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Shasenem";src:url(fonts/shasenem.ttf) format("truetype");font-weight:100 900;font-display:swap;size-adjust:112%}
 /* Quiet luxury: ivory paper, deep navy ink, one thin line of gold.
    Large calm photos on a soft stone ground, names in a serif, thin square-edged controls. */
 :root{
@@ -24,10 +26,10 @@
   --scrim:rgba(10,20,36,.5); --bar:rgba(255,255,255,.96);
   --cap1:#0F2440; --cap2:#A8875A; --cap3:#6E7F95; --cap4:#3F5C4E;
   --field:#FFFFFF; --dash:#C9C2B4; --shadow:rgba(15,36,64,.08);
-  --f-disp:"Noto Naskh Arabic","Noto Sans Arabic",serif;
-  --f-ui:"Noto Sans Arabic",Tahoma,system-ui,sans-serif;
-  --f-num:"Cormorant Garamond","Noto Sans",Georgia,serif;
-  --f-lat:"Noto Sans",system-ui,sans-serif;
+  --f-disp:"Peshang Des","Noto Sans Arabic",Tahoma,sans-serif;
+  --f-ui:"Shasenem","Noto Sans Arabic",Tahoma,system-ui,sans-serif;
+  --f-num:"Peshang Des",system-ui,sans-serif;
+  --f-lat:"Peshang Des",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -47,7 +49,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;overflow-anchor:none}
 html.lock,html.lock body{overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.65;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body{margin:0;font-synthesis:none;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.65;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -132,7 +134,7 @@ body.has-list main{padding-bottom:124px}
 .it.out .pic>*,.big.out .pic>*{opacity:.4;filter:grayscale(1)}
 .oos{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:var(--paper);color:var(--muted);border:1px solid var(--line);font-size:12px;font-weight:600;padding:1px 10px;white-space:nowrap}
 .meta{padding:14px 2px 0;display:flex;flex-direction:column;gap:8px;flex:1;text-align:center}
-.nm{margin:0;font-family:var(--f-disp);font-weight:600;font-size:15.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;overflow-wrap:anywhere}
+.nm{margin:0;font-family:var(--f-disp);font-weight:600;font-size:14.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;overflow-wrap:anywhere}
 .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--hair);text-align:start}
 .tip{align-self:center;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 10px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .tip svg{width:14px;height:14px;flex:none}

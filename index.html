@@ -727,6 +727,13 @@ button.prow:hover{background:var(--sunk)}
 @keyframes aispin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ainote.work svg{animation:none}}
 .aiall{width:100%;justify-content:center}
+#rnList{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;margin:0;padding:0;list-style:none}
+#rnList li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:10px;border-radius:var(--r-sm);background:var(--bg)}
+#rnList li.off{opacity:.55}
+#rnList .old{grid-column:2;font-size:12.5px;color:var(--muted);text-decoration:line-through}
+#rnList input[type=text]{grid-column:2;width:100%;min-width:0}
+#rnList input[type=checkbox]{grid-row:1/3;width:22px;height:22px}
+.rn-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #aiLog{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto;margin:0;padding:0;list-style:none}
 #aiLog li{padding:8px 10px;border-radius:var(--r-sm);background:var(--bg);font-size:13px;line-height:1.5}
 #aiLog li b{display:block;font-size:13px}
@@ -1199,6 +1206,7 @@ window.FIREBASE_CONFIG = {
         <div id="pvMedia" class="sec" style="gap:10px" hidden>
           <button type="button" id="mdScan" class="btn primary mdscan"><svg><use href="#i-cam"/></svg>سکانی بارکۆد</button>
           <button type="button" id="aiAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>نووسینی تێبینی بۆ هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
+          <button type="button" id="rnAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>گۆڕینی ناوی هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
           <p class="hint" style="margin:0">بارکۆدی کاڵاکە سکان بکە، ڕاستەوخۆ داوای وێنە و تێبینی دەکات. کە پاشەکەوتت کرد لە ماڵپەڕەکەش دەردەکەون. کاڵای بێ بارکۆد لە خوارەوە بە ناو بدۆزەوە.</p>
           <div class="psearch"><label for="mdQ" class="sr">گەڕان بە ناو یان بارکۆد</label><input id="mdQ" class="inp" type="search" placeholder="ناو یان بارکۆد بنووسە" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
           <div class="pkinds" id="mdKinds" role="group" aria-label="پیشاندان">
@@ -1528,6 +1536,19 @@ window.FIREBASE_CONFIG = {
       <div class="tools"><button type="button" id="aiGo" class="btn primary">دەست پێ بکە</button><button type="button" id="aiStop" class="btn ghost" hidden>ڕاگرتن</button></div>
     </div>
   </div>
+  <div id="rnSheet" class="sheet" hidden>
+    <div class="sheet-bg" data-rnclose></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="rnTitle">
+      <div class="sheet-head"><h2 id="rnTitle">ناوی کاڵاکان لە وێنەکانیانەوە</h2><button type="button" class="x" data-rnclose aria-label="داخستن">×</button></div>
+      <p class="hint" style="margin:0">بۆ هەر کاڵایەک کە وێنەی هەیە، ناوێکی نوێ لە وێنەکەوە دەنووسرێت: سەرەتا ناوی کوردی، پاشان ناوی سەر کاڵاکە وەک خۆی، بۆ نموونە «جەلی قژ — Gatsby Styling Gel». هیچ ناوێک ڕاستەوخۆ ناگۆڕدرێت: سەرەتا لیستەکە دەبینیت، دەتوانیت هەر ناوێک دەستکاری بکەیت یان لایبەیت، پاشان «پاشەکەوتکردن» دابگرە.</p>
+      <p id="rnCount" style="margin:0;font-weight:700"></p>
+      <div id="rnProg" hidden><div class="aibar"><i id="rnBar"></i></div><p id="rnStat" class="hint" style="margin:6px 0 0"></p></div>
+      <p id="rnMsg" class="banner" style="margin:0" hidden></p>
+      <div class="rn-head" id="rnHead" hidden><label class="chk"><input type="checkbox" id="rnAllOn" checked> هەمووی</label><span class="hint" id="rnSel"></span></div>
+      <ul id="rnList"></ul>
+      <div class="tools"><button type="button" id="rnGo" class="btn ghost">دەست پێ بکە</button><button type="button" id="rnStop" class="btn ghost" hidden>ڕاگرتن</button><button type="button" id="rnSave" class="btn primary" hidden>پاشەکەوتکردن</button></div>
+    </div>
+  </div>
   <div id="mediaSheet" class="sheet" hidden>
     <div class="sheet-bg" data-mdclose></div>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
@@ -1592,7 +1613,7 @@ window.FIREBASE_CONFIG = {
             </div>
           </div>
         </div>
-        <div class="field span2"><label for="fName">ناوی کاڵا</label><input id="fName" class="inp" autocomplete="off"></div>
+        <div class="field span2"><div class="nhead"><label for="fName">ناوی کاڵا</label><button type="button" class="ainote" id="fAiName" hidden><svg><use href="#i-spark"/></svg><span>ناو لە وێنەوە</span></button></div><input id="fName" class="inp" autocomplete="off"></div>
         <div class="field" id="fCostWrap"><label for="fCost">نرخی کڕین</label><input id="fCost" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         <div class="field"><label for="fStock">بڕی ناو کۆگا</label><input id="fStock" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         <div class="field wh"><label for="fWholesale">نرخی جوملە</label><input id="fWholesale" class="inp num-in" inputmode="decimal" autocomplete="off" placeholder="0"></div>
@@ -3911,7 +3932,7 @@ function paintImg(){
   const box=$('#fImgPrev');
   if(FI.data){box.classList.add('has');box.innerHTML='<img alt="" src="'+esc(FI.data)+'">';}
   else{box.classList.remove('has');box.innerHTML='<span>'+(FI.loading?'بار دەکرێت…':'وێنە نییە')+'</span>';}
-  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
+  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
 }
 function resetImg(){beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
 async function shrinkImage(file){
@@ -5464,6 +5485,134 @@ async function aiRun(){
   AIB.stop=false;aiPaintCount();
   if(S.tab==='products')renderProducts();
 }
+
+/* ---------- names from the photos: a Kurdish name, then the name printed on the item; the owner checks before saving ---------- */
+const NAME_MAX=90;
+function rnPrompt(name){
+  return 'You name products for a shop in Kurdistan (Iraq) that sells men\'s grooming and barber products, perfumes and cosmetics.\n'+
+    'Look at the photo and identify the product. Reply with exactly two lines:\n'+
+    'KU: a short Kurdish Sorani name (Arabic script, 2 to 5 words) saying what the product is, the way a Kurdish shopkeeper would say it, '+
+    'for example جەلی قژ، بۆنی پیاوان، کرێمی دەموچاو، شامپۆی دژە کرێژ، ماکینەی قژ تاشین\n'+
+    'EN: the product\'s brand and name exactly as printed on it, in its own letters (usually Latin), at most 6 words, with the size only if it tells similar items apart; '+
+    'leave it empty if nothing is readable\n'+
+    'No quotes, no explanations, no emojis. If the photo does not show a product, reply with just: -\n'+
+    'The shop currently calls it: «'+String(name||'').slice(0,80)+'» (use this to understand the photo).';
+}
+function rnClean(t){
+  t=String(t||'').replace(/\r/g,'').replace(/[*#`_>«»"“”]+/g,'').trim();
+  if(!t||/^[-–—.\s]*$/.test(t))return '';
+  let ku='',en='';
+  for(const ln of t.split('\n')){const m=/^\s*(KU|EN|کوردی|ئینگلیزی)\s*[:：]\s*(.*)$/i.exec(ln);if(!m)continue;
+    if(/^(KU|کوردی)$/i.test(m[1]))ku=m[2].trim();else en=m[2].trim();}
+  if(!ku&&!en){const ls=t.split('\n').map(x=>x.trim()).filter(Boolean);ku=ls[0]||'';en=ls[1]||'';}
+  const bad=x=>/^(?:[-–—]|none|n\/a|unknown|نەزانراو|نییە)?$/i.test(x);
+  ku=bad(ku)?'':ku.replace(/\s+/g,' ');en=bad(en)?'':en.replace(/\s+/g,' ');
+  if(en&&ku&&fold(ku).includes(fold(en)))en='';
+  return (ku&&en?ku+' — '+en:ku||en).slice(0,NAME_MAX).trim();
+}
+async function aiAsk(img,prompt){
+  const part=await imgPart(img);
+  const {ai,M}=await aiLoad();let last=null;
+  for(let i=AI_AT;i<AI_MODELS.length;i++){
+    try{const model=M.getGenerativeModel(ai,{model:AI_MODELS[i],generationConfig:{temperature:0.2}});
+      const res=await model.generateContent([prompt,{inlineData:part}]);AI_AT=i;return aiText(res);}
+    catch(e){last=e;const t=String(e&&e.message||e);
+      if(/not.?found|404|not supported for|unsupported model|is not available|limit:\s*0\b/i.test(t)&&i<AI_MODELS.length-1)continue;throw e;}
+  }
+  throw last;
+}
+const RN={run:false,stop:false,sug:new Map(),wl:null};   // pid -> {name, on}
+function rnTargets(){return Array.from(S.products.values()).filter(p=>p.imgV&&!RN.sug.has(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));}
+function rnMsg(t,err,good){const m=$('#rnMsg');m.textContent=t||'';m.hidden=!t;m.className='banner'+(err?' err':'')+(good?' good':'');}
+function rnPaint(){
+  const todo=rnTargets().length,real=Array.from(RN.sug.values()).filter(x=>!x.skip),n=real.length,on=real.filter(x=>x.on).length;
+  $('#rnCount').textContent=todo?(fmt(todo)+' کاڵای وێنەدار ماون بۆ ناوی نوێ'):(RN.sug.size?'هەموو کاڵا وێنەدارەکان ناوی نوێیان بۆ نووسرا.':'هیچ کاڵایەکی وێنەدار نییە.');
+  $('#rnGo').hidden=RN.run||!todo;$('#rnGo').textContent=RN.sug.size?'بەردەوامبوون':'دەست پێ بکە';$('#rnStop').hidden=!RN.run;
+  $('#rnHead').hidden=!n;$('#rnSel').textContent=fmt(on)+' لە '+fmt(n)+' هەڵبژێردراوە';
+  $('#rnAllOn').checked=n>0&&on===n;
+  const sv=$('#rnSave');sv.hidden=!n;sv.disabled=!on||RN.run;sv.textContent='پاشەکەوتکردنی '+fmt(on)+' ناو';
+}
+function rnRow(p,x){
+  const li=document.createElement('li');li.dataset.pid=p.id;li.classList.toggle('off',!x.on);
+  li.innerHTML='<input type="checkbox"'+(x.on?' checked':'')+' aria-label="گۆڕینی ناوی '+esc(p.name)+'"><span class="old">'+esc(p.name)+'</span>'+
+    '<input type="text" class="inp" maxlength="'+NAME_MAX+'" value="'+esc(x.name)+'" aria-label="ناوی نوێی '+esc(p.name)+'">';
+  $('#rnList').prepend(li);
+}
+function rnProg(n,total){$('#rnProg').hidden=false;$('#rnBar').style.width=(total?Math.round(n*100/total):0)+'%';}
+async function rnWait(ms){const end=Date.now()+ms;while(Date.now()<end&&!RN.stop)await sleep(Math.min(250,end-Date.now()));}
+async function rnRun(){
+  if(RN.run||S.role!=='owner')return;
+  const list=rnTargets(),total=list.length;if(!total){rnPaint();return;}
+  RN.run=true;RN.stop=false;rnMsg('');rnPaint();
+  try{if(navigator.wakeLock)RN.wl=await navigator.wakeLock.request('screen');}catch(_){}
+  const gap=typeof window.__aiGap==='number'?window.__aiGap:4500;
+  let n=0,made=0,same=0,bad=0,why=null,streak=0;rnProg(0,total);
+  for(const p0 of list){
+    if(RN.stop)break;
+    const p=S.products.get(p0.id);if(!p||!p.imgV){n++;rnProg(n,total);continue;}
+    $('#rnStat').textContent=fmt(n)+' لە '+fmt(total)+' · ئێستا: '+p.name;
+    let img=null;try{const sn=await getDoc(doc(db,'pimg',p.id));img=sn.exists()?(sn.data().d||sn.data().u||null):null;}catch(_){}
+    let name=null,err=null;
+    if(!img)err={aiImg:true};
+    else for(let t=0;t<4&&!RN.stop;t++){
+      try{name=rnClean(await aiAsk(img,rnPrompt(p.name)));err=null;break;}
+      catch(e){err=e;if(aiKind(e)!=='rate'||t===3)break;$('#rnStat').textContent='داواکاری زۆر بوو، کەمێک چاوەڕێ دەکات…';await rnWait(t?45000:20000);}
+    }
+    if(RN.stop&&name===null)break;
+    if(err){const k=aiKind(err);
+      if(k==='other'&&++streak>=3){why=err;break;}
+      if(k==='img'||k==='blank'||k==='other'){bad++;RN.sug.set(p.id,{name:p.name,on:false,skip:true});}
+      else{why=err;break;}
+    }else if(!name||name===p.name){streak=0;same++;RN.sug.set(p.id,{name:p.name,on:false,skip:true});}
+    else{streak=0;made++;const x={name,on:true};RN.sug.set(p.id,x);rnRow(p,x);}
+    n++;rnProg(n,total);rnPaint();
+    if(n<total&&!RN.stop)await rnWait(gap);
+  }
+  try{if(RN.wl)await RN.wl.release();}catch(_){}
+  RN.wl=null;RN.run=false;
+  const sum=fmt(made)+' ناوی نوێ ئامادەیە'+(same?'، '+fmt(same)+' کاڵا ناوی نوێیان نەبوو':'')+(bad?'، '+fmt(bad)+' وێنە نەخوێندرانەوە':'')+'. سەیری لیستەکە بکە و «پاشەکەوتکردن» دابگرە.';
+  if(why)rnMsg((aiKind(why)==='day'?'':'ڕاگیرا: ')+(aiErrText(why)||errMsg(why))+' '+sum,true);
+  else if(RN.stop)rnMsg('ڕاگیرا. '+sum);
+  else rnMsg(sum,false,true);
+  RN.stop=false;rnPaint();
+}
+async function rnSave(){
+  const pick=Array.from(RN.sug.entries()).filter(([id,x])=>x.on&&!x.skip&&S.products.has(id)&&x.name.trim());
+  if(!pick.length||RN.run)return;
+  const btn=$('#rnSave');busy(btn,true,'پاشەکەوت دەکرێت…');let done=0;
+  try{
+    for(let i=0;i<pick.length;i+=200){
+      const b=writeBatch(db),pub={};
+      for(const [id,x] of pick.slice(i,i+200)){const nm=x.name.replace(/\s+/g,' ').trim().slice(0,NAME_MAX);b.update(doc(db,'products',id),{name:nm});pub[id]={name:nm};}
+      pubPutMany(b,pub);await commitSoft(b.commit());done+=Math.min(200,pick.length-i);
+    }
+    for(const [id] of pick)RN.sug.delete(id);
+    Array.from($('#rnList').children).forEach(li=>{if(!RN.sug.has(li.dataset.pid))li.remove();});
+    toast(fmt(done)+' ناو گۆڕا و لە ماڵپەڕەکەش نوێ بووەوە.');rnMsg('');
+  }catch(e){toast((done?fmt(done)+' ناو گۆڕا، بەڵام هەمووی نا: ':'')+errMsg(e),'error');}
+  finally{busy(btn,false);rnPaint();if(S.tab==='products')renderProducts();}
+}
+$('#rnList').addEventListener('change',e=>{const li=e.target.closest('li');if(!li)return;const x=RN.sug.get(li.dataset.pid);if(!x)return;
+  if(e.target.type==='checkbox'){x.on=e.target.checked;li.classList.toggle('off',!x.on);rnPaint();}});
+$('#rnList').addEventListener('input',e=>{const li=e.target.closest('li');if(!li||e.target.type!=='text')return;const x=RN.sug.get(li.dataset.pid);if(x)x.name=e.target.value;});
+$('#rnAllOn').addEventListener('change',e=>{const on=e.target.checked;for(const x of RN.sug.values())if(!x.skip)x.on=on;
+  Array.from($('#rnList').children).forEach(li=>{li.classList.toggle('off',!on);const c=li.querySelector('input[type=checkbox]');if(c)c.checked=on;});rnPaint();});
+$('#fAiName').addEventListener('click',async()=>{
+  const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
+  btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';
+  try{const nm=rnClean(await aiAsk(FI.data,rnPrompt($('#fName').value.trim())));if(S.editing!==id||$('#sheet').hidden)return;
+    if(!nm){toast('ناوێک لە وێنەکەدا نەدۆزرایەوە. وێنەیەکی ڕوونتر بگرە.','error');return;}
+    $('#fName').value=nm;$('#fName').dispatchEvent(new Event('input',{bubbles:true}));toast('ناوەکە لە وێنەکەوە نووسرا؛ ئەگەر پێویست بوو دەستکاری بکە.');}
+  catch(e){toast(aiErrText(e),'error');}
+  finally{btn.disabled=false;btn.classList.remove('work');btn.querySelector('span').textContent='ناو لە وێنەوە';}
+});
+$('#rnAll').addEventListener('click',()=>{if(S.role!=='owner')return;$('#rnSheet').hidden=false;rnPaint();});
+$('#rnGo').addEventListener('click',rnRun);
+$('#rnStop').addEventListener('click',()=>{RN.stop=true;});
+$('#rnSave').addEventListener('click',rnSave);
+function closeRn(){if(RN.run){if(!confirm('نووسینی ناوەکان ڕابگیرێت؟'))return;RN.stop=true;}$('#rnSheet').hidden=true;}
+$$('[data-rnclose]').forEach(b=>b.addEventListener('click',closeRn));
+$('#rnSheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeRn();});
 $('#aiAll').addEventListener('click',openAiAll);
 $('#aiGo').addEventListener('click',aiRun);
 $('#aiStop').addEventListener('click',()=>{AIB.stop=true;$('#aiStop').disabled=true;setTimeout(()=>{$('#aiStop').disabled=false;},800);});

@@ -258,7 +258,24 @@ body.has-list .ft{padding-bottom:120px}
 .fld input[type=tel]{direction:ltr;text-align:right}
 .fld.bad label{color:var(--red)}
 .fld.bad input{border-bottom:1.5px solid var(--red)}
-.after{margin:0;font-size:14px;background:var(--stone);border:0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.after{position:relative;overflow:hidden;margin:0;background:var(--navy);color:var(--navy-ink);padding:30px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border-bottom:2px solid var(--gold);animation:arrive .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.after .seal{width:62px;height:62px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);animation:pop .7s .15s cubic-bezier(.2,1.6,.4,1) both}
+.after .seal svg{width:30px;height:30px;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s .55s ease-out forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.after .ath{margin:4px 0 0;font-family:var(--f-disp);font-weight:500;font-size:26px;line-height:1.4}
+.after .ath::after{content:"";display:block;width:40px;height:1px;background:var(--gold);margin:10px auto 0}
+.after .atx{margin:0;font-size:15px;line-height:1.9;opacity:.92;max-width:34ch}
+.after .atl{margin:2px 0 0;font-size:13.5px;color:var(--gold)}
+.after .code{margin-top:6px;font-size:13px;opacity:.85}
+.after .btn.plain{margin-top:8px;border-color:rgba(255,255,255,.35);color:inherit}
+@media (prefers-color-scheme: dark){.after .btn.plain{border-color:var(--line)}}
+.after .spark{position:absolute;inset:0;pointer-events:none}
+.after .spark i{position:absolute;top:58px;left:50%;width:5px;height:5px;background:var(--gold);transform:rotate(45deg);opacity:0;animation:fly 1.3s .4s ease-out forwards}
+.after .spark i:nth-child(1){--x:-110px;--y:-30px}.after .spark i:nth-child(2){--x:-70px;--y:-58px}.after .spark i:nth-child(3){--x:-24px;--y:-48px;width:4px;height:4px}
+.after .spark i:nth-child(4){--x:30px;--y:-56px}.after .spark i:nth-child(5){--x:78px;--y:-40px;width:4px;height:4px}.after .spark i:nth-child(6){--x:112px;--y:-18px}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(45deg) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(225deg) scale(1)}}
 .empty-list{color:var(--muted);text-align:center;padding:24px 0;margin:0}
 
 
@@ -457,7 +474,15 @@ body.has-list .ft{padding-bottom:120px}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.15.16-.29.18-.54.06a6.73 6.73 0 0 1-3.37-2.95c-.25-.44.25-.41.72-1.36.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.41-.56-.42h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.01 2.57.12.16 1.76 2.68 4.25 3.76 1.58.68 2.2.74 2.99.62.48-.07 1.47-.6 1.68-1.18.2-.58.2-1.08.14-1.18-.06-.11-.23-.17-.48-.29Z"/></svg>
       ناردن بە WhatsApp
     </button>
-    <p class="after" id="after" hidden><span id="afterText">لیستەکەت نێردرا بۆ WhatsApp. ئەگەر تەواو بوو، دەتوانیت پاکی بکەیتەوە.</span><b id="afterCode" class="code"></b><button type="button" class="btn plain" id="clear2">پاککردنەوەی لیست</button></p>
+    <div class="after" id="after" role="status" hidden>
+      <span class="spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h3 class="ath">پەیامەکەت گەیشت!</h3>
+      <p class="atx" id="afterText">زۆر سوپاس کە ئێمەت هەڵبژارد 🤍<br>داواکارییەکەت ئێستا لای ئێمەیە و بە هەموو خۆشەویستییەکەوە ئامادەی دەکەین. بەم زووانە پەیوەندیت پێوە دەکەین.</p>
+      <p class="atl">تۆ تەنها کڕیار نیت، میوانی تایبەتی ئێمەیت ✨</p>
+      <b id="afterCode" class="code"></b>
+      <button type="button" class="btn plain" id="clear2">تەواو، لیستەکە پاک بکەرەوە</button>
+    </div>
     <button type="button" class="btn plain" id="clear">پاککردنەوەی لیست</button>
   </div>
 </div>
@@ -908,6 +933,7 @@ $('#send').addEventListener('click',async()=>{
   S.sending=false;btn.disabled=false;
   showCode(code);
   $('#after').hidden=false;$('#clear').hidden=true;
+  $('#after').scrollIntoView({block:'center',behavior:'smooth'});
   location.href=url;   // a navigation, not a pop-up, so phones allow it after the wait
 });
 

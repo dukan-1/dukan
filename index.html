@@ -547,6 +547,8 @@ button.prow:hover{background:var(--sunk)}
 .st-split .half.neg b{color:var(--danger)}
 .st-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.socset{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px 12px;margin:4px 0 0;min-width:0}
+.socset legend{padding:0 6px;font-weight:700;font-size:14px}
 .span2{grid-column:1/-1}
 .field.wh label{color:var(--wholesale);font-weight:600}
 .field.rt label{color:var(--retail);font-weight:600}
@@ -1328,6 +1330,10 @@ window.FIREBASE_CONFIG = {
           <div class="field"><label for="webWa">ژمارەی WhatsApp ی دوکان</label><input id="webWa" class="inp ltr-in" type="tel" inputmode="tel" autocomplete="off" placeholder="0750 000 0000"></div>
           <div class="field"><label for="webNote">ناونیشان یان کاتی کار <span class="muted">(ئارەزوومەندانە)</span></label><input id="webNote" class="inp" autocomplete="off" maxlength="120"></div>
           <div class="field"><label for="webMap">لینکی شوێنی دوکان لە Google Maps <span class="muted">(ئارەزوومەندانە)</span></label><input id="webMap" class="inp ltr-in" type="url" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/..."><span class="hint">لە Google Maps شوێنی دوکانەکەت بدۆزەرەوە ← Share ← Copy link، و لێرە دایبنێ. ئەگەر بەتاڵ بێت، ئایکۆنی ناونیشان بە ناو و ناونیشانی دوکان لە نەخشە دەگەڕێت.</span></div>
+          <fieldset class="socset"><legend>ئەکاونتەکانی دوکان <span class="muted">(ئارەزوومەندانە)</span></legend>
+            <p class="hint" style="margin:0 0 6px">ناوی ئەکاونت (وەک @dukan) یان لینکەکەی تەواو بنووسە. ئەوانەی پڕیان دەکەیتەوە لە خوارەوەی ماڵپەڕ وەک ئایکۆن دەردەکەون.</p>
+            <div class="grid2"><div class="field"><label for="soc_ig">Instagram</label><input id="soc_ig" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="instagram.com/"></div><div class="field"><label for="soc_fb">Facebook</label><input id="soc_fb" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="facebook.com/"></div><div class="field"><label for="soc_tt">TikTok</label><input id="soc_tt" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="@"></div><div class="field"><label for="soc_sc">Snapchat</label><input id="soc_sc" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="snapchat.com/add/"></div><div class="field"><label for="soc_tg">Telegram</label><input id="soc_tg" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="t.me/"></div><div class="field"><label for="soc_yt">YouTube</label><input id="soc_yt" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="youtube.com/@"></div><div class="field"><label for="soc_x">X (Twitter)</label><input id="soc_x" class="inp ltr-in" inputmode="url" autocomplete="off" maxlength="200" placeholder="x.com/"></div><div class="field"><label for="soc_ph">ژمارەی پەیوەندی (کۆڵ)</label><input id="soc_ph" class="inp ltr-in" type="tel" inputmode="tel" autocomplete="off" maxlength="200" placeholder="0750 000 0000"></div></div>
+          </fieldset>
           <p id="webMsg" class="msg" hidden></p>
           <button type="submit" id="webSave" class="btn primary">پاشەکەوت</button>
         </form>
@@ -1881,7 +1887,7 @@ function start(){
   },()=>{}));
   setStatus(navigator.onLine?'wait':'off',navigator.onLine?'پەیوەندی دەکرێت…':'ئۆفلاین');
   subscribeOrders();
-  S.unsubs.push(onSnapshot(doc(db,'meta','shop'),s=>{const sd=s.exists()?s.data():{};S.shopWa=sd.wa||'';S.shopNote=sd.note||'';S.shopNt=typeof sd.nt==='string'?sd.nt:'';S.shopMap=typeof sd.map==='string'?sd.map:'';S.shopWk=PL_RE.test(sd.wk||'')?sd.wk:'';S.shopMk=PL_RE.test(sd.mk||'')?sd.mk:'';S.shopMp=sd.mp;S.shopDc=typeof sd.dc==='string'?sd.dc:'';S.shopDk=DK_RE.test(sd.dk||'')?sd.dk:'';plWatch();renderCode();S.shopLoaded=true;renderNt();schedulePubSync();renderWeb();S.shopName=(s.exists()&&s.data().name)||'';$('#shopName').textContent=S.shopName||'حساباتی دوکان';document.title=S.shopName||'حساباتی دوکان';if(document.activeElement!==$('#shopInput'))$('#shopInput').value=S.shopName;},()=>{}));
+  S.unsubs.push(onSnapshot(doc(db,'meta','shop'),s=>{const sd=s.exists()?s.data():{};S.shopWa=sd.wa||'';S.shopNote=sd.note||'';S.shopNt=typeof sd.nt==='string'?sd.nt:'';S.shopMap=typeof sd.map==='string'?sd.map:'';S.shopSoc=cleanSoc(sd.soc);S.shopWk=PL_RE.test(sd.wk||'')?sd.wk:'';S.shopMk=PL_RE.test(sd.mk||'')?sd.mk:'';S.shopMp=sd.mp;S.shopDc=typeof sd.dc==='string'?sd.dc:'';S.shopDk=DK_RE.test(sd.dk||'')?sd.dk:'';plWatch();renderCode();S.shopLoaded=true;renderNt();schedulePubSync();renderWeb();S.shopName=(s.exists()&&s.data().name)||'';$('#shopName').textContent=S.shopName||'حساباتی دوکان';document.title=S.shopName||'حساباتی دوکان';if(document.activeElement!==$('#shopInput'))$('#shopInput').value=S.shopName;},()=>{}));
   S.unsubs.push(onSnapshot(collection(db,'products'),snap=>{
     S.products=new Map();S.byCode=new Map();
     S.dupCodes=new Map();
@@ -3984,6 +3990,7 @@ $('#pForm').addEventListener('submit',async e=>{
   // Stock left as it was shown: keep today's number, which may have moved by a sale while the form was open.
   if(prev&&!F.stock.closest('.field').hidden&&F.stock.value.trim()===plain(S.formStock))data.stock=typeof prev.stock==='number'?prev.stock:0;
   data.createdBy=(prev&&prev.createdBy)||S.user.uid;
+  {const ad=prev?Number(prev.added)||0:Date.now();if(ad)data.added=ad;}   // older items have no date and never count as new
   // A stock number changed in the form is logged like any other change, with the difference it made.
   const oldStock=prev&&typeof prev.stock==='number'?prev.stock:0,dStock=rq(data.stock-oldStock);
   if(!dStock&&prev&&prev.lastMove){data.lastMove=prev.lastMove;data.lastBy=prev.lastBy||'';}
@@ -5322,9 +5329,10 @@ function pubWanted(p){
   // the customer note (always written, empty when there is none, so removing a note also clears it on the website)
   w.t=typeof p.note==='string'?p.note.trim().slice(0,NOTE_MAX):'';
   if(p.gen==='w'||p.gen==='m')w.g=p.gen;   // women or men only; both (or not set) shows under either
+  if(Number(p.added)>0)w.a=Math.floor(Number(p.added)/864e5);   // the day it was first added, for the website's "new" tab
   return w;
 }
-function samePub(a,b){return !!a&&!!b&&a.n===b.n&&a.r===b.r&&a.ok===b.ok&&(Number(a.m)||0)===(Number(b.m)||0)&&(Number(a.iv)||0)===(Number(b.iv)||0)&&String(a.c||'')===String(b.c||'')&&String(a.s||'')===String(b.s||'')&&String(a.t||'')===String(b.t||'')&&String(a.g||'')===String(b.g||'');}
+function samePub(a,b){return !!a&&!!b&&a.n===b.n&&a.r===b.r&&a.ok===b.ok&&(Number(a.m)||0)===(Number(b.m)||0)&&(Number(a.iv)||0)===(Number(b.iv)||0)&&String(a.c||'')===String(b.c||'')&&String(a.s||'')===String(b.s||'')&&String(a.t||'')===String(b.t||'')&&String(a.g||'')===String(b.g||'')&&(Number(a.a)||0)===(Number(b.a)||0);}
 function pubPut(b,pid,p){b.set(doc(db,'pub','cat'),{p:{[pid]:pubWanted(p)||deleteField()},upd:serverTimestamp()},{merge:true});}
 // Many items at once (each with what changes on it), in the same save, so the website follows at once even when
 // the owner's app is closed (a staff member arranging the sections).
@@ -5418,8 +5426,8 @@ async function pubSync(){
   for(const p of S.products.values()){const w=pubWanted(p),c=cur[p.id];if(!w){if(c){ch[p.id]=deleteField();n++;}}else if(!samePub(c,w)){ch[p.id]=w;n++;}}
   for(const id of Object.keys(cur))if(!S.products.has(id)){ch[id]=deleteField();n++;}
   let credit=false;for(const p of S.products.values())if(p.imgV&&(p.imgS==='off'||p.imgS==='pro-off')&&p.web!==false){credit=true;break;}
-  const info={name:S.shopName||'',wa:S.shopWa||'',note:S.shopNote||'',credit:credit,nt:S.shopNt||'',map:S.shopMap||''},ci=S.pubInfo||{};
-  const infoDiff=!S.pubInfo||ci.name!==info.name||(ci.wa||'')!==info.wa||(ci.note||'')!==info.note||!!ci.credit!==credit||(ci.nt||'')!==info.nt||(ci.map||'')!==info.map;
+  const info={name:S.shopName||'',wa:S.shopWa||'',note:S.shopNote||'',credit:credit,nt:S.shopNt||'',map:S.shopMap||'',soc:cleanSoc(S.shopSoc)},ci=S.pubInfo||{};
+  const infoDiff=!S.pubInfo||ci.name!==info.name||(ci.wa||'')!==info.wa||(ci.note||'')!==info.note||!!ci.credit!==credit||(ci.nt||'')!==info.nt||(ci.map||'')!==info.map||!socSame(ci.soc,info.soc);
   // the wholesale / in-between lists, each against its own copy
   const pl=[];
   for(const kind of ['w','m']){const x=PLW[kind];if(!x.key||x.key!==plKey(kind)||!x.doc)continue;
@@ -5428,7 +5436,7 @@ async function pubSync(){
     for(const id of Object.keys(have))if(!(id in want)){d[id]=deleteField();k++;}
     if(k)pl.push([x.key,d]);}
   const deal=S.dealLoaded?dealWanted():null;
-  if(!n&&!infoDiff&&!pl.length&&!deal)return;
+  if(!n&&!infoDiff&&!pl.length&&!deal){syncBest();return;}
   pubBusy=true;
   try{
     const b=writeBatch(db);
@@ -5439,6 +5447,27 @@ async function pubSync(){
     await commitSoft(b.commit());
   }catch(_){}
   finally{pubBusy=false;}
+  syncBest();
+}
+// The website's "best sellers": once a day the owner's app counts the last 30 days of sales
+// and publishes the dozen items sold most (by pieces), so the website never reads sales itself.
+let bestBusy=false;
+async function syncBest(){
+  const today=dayKey(Date.now());
+  if(bestBusy||S.role!=='owner'||!S.pubInfo&&!S.pubInfoLoaded||!navigator.onLine)return;
+  if(S.pubInfo&&S.pubInfo.bestDay===today)return;
+  bestBusy=true;
+  try{
+    const from=dayKey(Date.now()-30*864e5);
+    const snap=await getDocs(query(collection(db,'sales'),where('day','>=',from)));
+    const q=new Map();
+    snap.forEach(d=>{const x=d.data();if(x.void)return;const sg=x.type==='return'?-1:1;
+      for(const it of x.items||[])if(it&&it.pid)q.set(it.pid,(q.get(it.pid)||0)+sg*(Number(it.qty)||0));});
+    const best=Array.from(q.entries()).filter(([id,n])=>n>0&&S.products.has(id)&&S.products.get(id).web!==false)
+      .sort((a,b)=>b[1]-a[1]).slice(0,12).map(([id])=>id);
+    await commitSoft(setDoc(doc(db,'pub','info'),{best:best,bestDay:today},{merge:true}));
+  }catch(_){}
+  finally{bestBusy=false;}
 }
 function webUrl(){const u=new URL('shop.html',location.href);u.search='';u.hash='';return u.href;}
 /* order alerts on the owner's phone: the website posts to the owner's ntfy channel (code, items, total only) */
@@ -5476,12 +5505,17 @@ function normWa(raw){
   else if(d.length===10&&d.startsWith('7'))d='964'+d;
   return d;
 }
+// The shop's social accounts: a handle or a full link per network, kept as typed (trimmed).
+const SOC_KEYS=['ig','fb','tt','sc','tg','yt','x','ph'];
+function cleanSoc(o){const r={};for(const k of SOC_KEYS){const v=o&&typeof o[k]==='string'?o[k].trim().slice(0,200):'';r[k]=v;}return r;}
+function socSame(a,b){a=cleanSoc(a);b=cleanSoc(b);return SOC_KEYS.every(k=>a[k]===b[k]);}
 function renderWeb(){
   if(S.role!=='owner'||S.tab!=='staff')return;
   const u=webUrl(),a=$('#webUrl');a.href=u;a.textContent=u;
   if(document.activeElement!==$('#webWa'))$('#webWa').value=S.shopWa?('+'+S.shopWa):'';
   if(document.activeElement!==$('#webNote'))$('#webNote').value=S.shopNote||'';
   if(document.activeElement!==$('#webMap'))$('#webMap').value=S.shopMap||'';
+  {const so=S.shopSoc||cleanSoc(null);for(const k of SOC_KEYS){const el=$('#soc_'+k);if(el&&document.activeElement!==el)el.value=so[k];}}
   let on=0,pics=0,hid=0;
   for(const p of S.products.values()){if(p.web===false){hid++;continue;}on++;if(p.imgV)pics++;}
   renderPl();renderDeal();
@@ -5627,15 +5661,15 @@ $('#f-web').addEventListener('submit',async e=>{
   e.preventDefault();if(S.role!=='owner')return;
   const raw=$('#webWa').value.trim(),wa=raw?normWa(raw):'',note=$('#webNote').value.trim().slice(0,120),msg=$('#webMsg');
   if(raw&&!(wa.length>=10&&wa.length<=15)){setMsg(msg,'ژمارەی WhatsApp دروست نییە. بۆ نموونە: 0750 123 4567');$('#webWa').focus();return;}
-  const map=$('#webMap').value.trim();
+  const map=$('#webMap').value.trim(),soc={};for(const k of SOC_KEYS)soc[k]=$('#soc_'+k).value;const socC=cleanSoc(soc);
   if(map&&!okMapUrl(map)){setMsg(msg,'لینکی شوێن دروست نییە. لە Google Maps ← Share ← Copy link بیهێنە.');$('#webMap').focus();return;}
   setMsg(msg,'');const btn=$('#webSave');busy(btn,true,'پاشەکەوت دەکرێت…');
   try{
     const b=writeBatch(db);
-    b.set(doc(db,'meta','shop'),{wa:wa,note:note,map:map},{merge:true});
-    b.set(doc(db,'pub','info'),{name:S.shopName||'',wa:wa,note:note,map:map},{merge:true});
+    b.set(doc(db,'meta','shop'),{wa:wa,note:note,map:map,soc:socC},{merge:true});
+    b.set(doc(db,'pub','info'),{name:S.shopName||'',wa:wa,note:note,map:map,soc:socC},{merge:true});
     await commitSoft(b.commit());
-    S.shopWa=wa;S.shopNote=note;S.shopMap=map;$('#webWa').blur();$('#webNote').blur();$('#webMap').blur();renderWeb();
+    S.shopWa=wa;S.shopNote=note;S.shopMap=map;S.shopSoc=socC;$('#webWa').blur();$('#webNote').blur();$('#webMap').blur();renderWeb();
     toast('زانیاری ماڵپەڕ پاشەکەوت کرا.');
   }catch(err){setMsg(msg,errMsg(err));}
   finally{busy(btn,false);}

@@ -698,6 +698,10 @@ button.prow:hover{background:var(--sunk)}
 .fimg-prev{width:88px;height:88px;flex:none;border-radius:var(--r-sm);border:1.5px dashed var(--line);background:var(--sunk);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center;padding:4px}
 .fimg-prev.has{border-style:solid;background:#fff;padding:0}
 .fimg-prev img{width:100%;height:100%;object-fit:contain;display:block}
+#pstCv{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#0f2041}
+.pst-th{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#pstSheet{z-index:46}
+#pstSheet .sheet-card{max-width:560px}
 .fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
 .bstyles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .fbeau-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1549,6 +1553,31 @@ window.FIREBASE_CONFIG = {
       <div class="tools"><button type="button" id="rnGo" class="btn ghost">دەست پێ بکە</button><button type="button" id="rnStop" class="btn ghost" hidden>ڕاگرتن</button><button type="button" id="rnSave" class="btn primary" hidden>پاشەکەوتکردن</button></div>
     </div>
   </div>
+  <div id="pstSheet" class="sheet" hidden>
+    <div class="sheet-bg" data-pstclose></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pstTitle">
+      <div class="sheet-head"><h2 id="pstTitle">پۆستەری سۆشیال میدیا</h2><button type="button" class="x" data-pstclose aria-label="داخستن">×</button></div>
+      <canvas id="pstCv" width="1080" height="1350" aria-label="پێشبینینی پۆستەر"></canvas>
+      <div class="cchips pst-th" id="pstTh" role="group" aria-label="ڕەنگ">
+        <button type="button" data-th="navy" aria-pressed="true">شینی تۆخ</button>
+        <button type="button" data-th="ivory" aria-pressed="false">کرێمی</button>
+        <button type="button" data-th="noir" aria-pressed="false">ڕەش و زێڕ</button>
+        <button type="button" data-th="rose" aria-pressed="false">پەمەیی</button>
+      </div>
+      <button type="button" class="ainote" id="pstAi"><svg><use href="#i-spark"/></svg><span>نووسینی دەق بە AI</span></button>
+      <div class="grid2">
+        <div class="field span2"><label for="pstHead">سەردێڕ</label><input id="pstHead" class="inp" maxlength="40"></div>
+        <div class="field span2"><label for="pstSub">دێڕی دووەم</label><input id="pstSub" class="inp" maxlength="60"></div>
+        <div class="field"><label for="pstC1">تایبەتمەندی ١</label><input id="pstC1" class="inp" maxlength="22"></div>
+        <div class="field"><label for="pstC2">تایبەتمەندی ٢</label><input id="pstC2" class="inp" maxlength="22"></div>
+        <div class="field"><label for="pstC3">تایبەتمەندی ٣</label><input id="pstC3" class="inp" maxlength="22"></div>
+        <div class="field"><label for="pstBrand">ناوی براند</label><input id="pstBrand" class="inp ltr-in" maxlength="20"></div>
+        <div class="field"><label for="pstPrice">نرخ</label><input id="pstPrice" class="inp" maxlength="24"></div>
+        <div class="field"><label for="pstPhone">ژمارە</label><input id="pstPhone" class="inp ltr-in" maxlength="20"></div>
+      </div>
+      <div class="tools"><button type="button" class="btn primary" id="pstShare">ناردن / هاوبەشکردن</button><button type="button" class="btn ghost" id="pstSave">داگرتنی وێنە</button></div>
+    </div>
+  </div>
   <div id="mediaSheet" class="sheet" hidden>
     <div class="sheet-bg" data-mdclose></div>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
@@ -1591,6 +1620,7 @@ window.FIREBASE_CONFIG = {
               <input type="file" id="fImgFile" accept="image/*" hidden>
               <button type="button" id="fImgDel" class="btn ghost sm" hidden>لابردن</button>
               <button type="button" id="fImgAi" class="btn ghost sm ai-b" hidden><svg><use href="#i-spark"/></svg><span>جوانکردنی وێنە</span></button>
+              <button type="button" id="fPoster" class="btn ghost sm" hidden>🖼 پۆستەری سۆشیال میدیا</button>
             </div>
           </div>
           <div class="fbeau" id="fBeau" hidden>
@@ -3932,7 +3962,7 @@ function paintImg(){
   const box=$('#fImgPrev');
   if(FI.data){box.classList.add('has');box.innerHTML='<img alt="" src="'+esc(FI.data)+'">';}
   else{box.classList.remove('has');box.innerHTML='<span>'+(FI.loading?'بار دەکرێت…':'وێنە نییە')+'</span>';}
-  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
+  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fPoster').hidden=!FI.data;$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
 }
 function resetImg(){beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
 async function shrinkImage(file){
@@ -5597,6 +5627,114 @@ $('#rnList').addEventListener('change',e=>{const li=e.target.closest('li');if(!l
 $('#rnList').addEventListener('input',e=>{const li=e.target.closest('li');if(!li||e.target.type!=='text')return;const x=RN.sug.get(li.dataset.pid);if(x)x.name=e.target.value;});
 $('#rnAllOn').addEventListener('change',e=>{const on=e.target.checked;for(const x of RN.sug.values())if(!x.skip)x.on=on;
   Array.from($('#rnList').children).forEach(li=>{li.classList.toggle('off',!on);const c=li.querySelector('input[type=checkbox]');if(c)c.checked=on;});rnPaint();});
+
+/* ---------- a social-media poster for one item: drawn on a canvas from the item's photo, name, notes and price ---------- */
+const PST={th:'navy',img:null,busy:false,fonts:null};
+const PST_TH={
+  navy:{bg:['#13245a','#0c1a42'],ink:'#ffffff',soft:'#c9d6ff',pill:'rgba(255,255,255,.10)',pillLine:'rgba(255,255,255,.22)',glow:'rgba(120,150,255,.20)',card:'#ffffff',cardInk:'#13245a',cardSoft:'#5a6a92',mark:'rgba(255,255,255,.05)',brand:'#c9d6ff'},
+  ivory:{bg:['#f8f3ea','#ece3d3'],ink:'#1d2433',soft:'#6b6255',pill:'rgba(29,36,51,.06)',pillLine:'rgba(29,36,51,.16)',glow:'rgba(255,255,255,.75)',card:'#1d2433',cardInk:'#ffffff',cardSoft:'#c8bfae',mark:'rgba(29,36,51,.05)',brand:'#a8875a'},
+  noir:{bg:['#1a1a1a','#0b0b0b'],ink:'#f3e7c9',soft:'#bfae86',pill:'rgba(201,169,110,.12)',pillLine:'rgba(201,169,110,.35)',glow:'rgba(201,169,110,.18)',card:'#c9a96e',cardInk:'#141414',cardSoft:'#4a3d22',mark:'rgba(201,169,110,.06)',brand:'#c9a96e'},
+  rose:{bg:['#f7dfe3','#efc7cf'],ink:'#5a1f33',soft:'#8d4a5f',pill:'rgba(90,31,51,.07)',pillLine:'rgba(90,31,51,.18)',glow:'rgba(255,255,255,.6)',card:'#5a1f33',cardInk:'#ffffff',cardSoft:'#e7b8c4',mark:'rgba(90,31,51,.05)',brand:'#8d4a5f'}};
+function pstFonts(){
+  if(PST.fonts)return PST.fonts;
+  const base=new URL('fonts/',location.href).href;
+  PST.fonts=Promise.all([['PstHead','shasenem.ttf'],['PstText','peshang-des.ttf']].map(([n,f])=>{try{const ff=new FontFace(n,'url('+base+f+')');return ff.load().then(x=>{document.fonts.add(x);}).catch(()=>{});}catch(_){return Promise.resolve();}}));
+  return PST.fonts;
+}
+function pstPhone(wa){const d=String(wa||'').replace(/\D/g,'');if(/^964\d{10}$/.test(d)){const r='0'+d.slice(3);return r.slice(0,4)+' '+r.slice(4,7)+' '+r.slice(7);}return d;}
+function pstSplitName(n){const m=String(n||'').split(/\s+[—–-]\s+/);return {ku:(m[0]||'').trim(),en:(m[1]||'').trim()};}
+function pstFill(){
+  const p=S.editing?S.products.get(S.editing):null,name=$('#fName').value.trim()||(p&&p.name)||'',sp=pstSplitName(name);
+  const note=$('#fNote').value||'',keys=note.split('\n').map(x=>x.trim()).filter(x=>/^✦/.test(x)).map(x=>x.replace(/^✦\s*/,''));
+  const latin=(sp.en||name).match(/[A-Za-z][A-Za-z0-9&'.-]*/);
+  $('#pstHead').value=sp.ku||name.slice(0,40);
+  $('#pstSub').value=(keys[0]||'').slice(0,60);
+  const ch=[keys[1],keys[2]].filter(Boolean).map(x=>x.slice(0,22));while(ch.length<3)ch.push(['کوالیتی بەرز','نرخی گونجاو','بەردەستە ئێستا'][ch.length]);
+  $('#pstC1').value=ch[0];$('#pstC2').value=ch[1];$('#pstC3').value=ch[2];
+  $('#pstBrand').value=latin?latin[0].toUpperCase().slice(0,20):'';
+  const r=Number($('#fRetail')&&$('#fRetail').value)||(p&&p.retail)||0;$('#pstPrice').value=r?fmt(r)+' دینار':'';
+  $('#pstPhone').value=pstPhone(S.shopWa);
+}
+function pstWrap(ctx,t,maxW){const w=String(t).split(/\s+/),out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>maxW&&cur){out.push(cur);cur=x;}else cur=n;}if(cur)out.push(cur);return out;}
+function pstFit(ctx,t,font,size,maxW,min){let z=size;do{ctx.font=font.replace('{z}',z);if(ctx.measureText(t).width<=maxW)break;z-=2;}while(z>min);return z;}
+function pstRR(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function pstSpark(ctx,x,y,r,c){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=Math.max(2,r/7);ctx.lineCap='round';for(let k=0;k<3;k++){const a=k*Math.PI/3;ctx.beginPath();ctx.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.stroke();}ctx.restore();}
+function pstDraw(){
+  const cv=$('#pstCv'),ctx=cv.getContext('2d'),W=1080,H=1350,T=PST_TH[PST.th],shop=S.shopName||'';
+  const HF='700 {z}px PstHead, Tahoma, sans-serif',TF='{z}px PstText, PstHead, Tahoma, sans-serif';
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.direction='ltr';ctx.textAlign='center';ctx.textBaseline='middle';
+  const brand=$('#pstBrand').value.trim();
+  if(brand){ctx.fillStyle=T.mark;const z=pstFit(ctx,brand,'800 {z}px Arial Black, Arial, sans-serif',330,W*1.15,120);ctx.font='800 '+z+'px Arial Black, Arial, sans-serif';ctx.fillText(brand,W/2,710);}
+  // top row: brand on the left, the shop's name in a pill on the right
+  if(brand){ctx.textAlign='left';ctx.fillStyle=T.brand;ctx.font='800 46px Arial Black, Arial, sans-serif';ctx.fillText(brand.split('').join(String.fromCharCode(8202)),70,100);}
+  ctx.direction='rtl';ctx.textAlign='center';
+  if(shop){ctx.font=pstFit(ctx,shop,TF,36,380,24)+'px PstText, Tahoma, sans-serif';ctx.font=TF.replace('{z}',pstFit(ctx,shop,TF,36,380,24));const tw=ctx.measureText(shop).width+64,x=W-70-tw;
+    pstRR(ctx,x,62,tw,76,38);ctx.fillStyle=T.pill;ctx.fill();ctx.strokeStyle=T.pillLine;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=T.ink;ctx.fillText(shop,x+tw/2,101);}
+  // headline and the line under it
+  const head=$('#pstHead').value.trim(),sub=$('#pstSub').value.trim();
+  let hz=118;ctx.font=HF.replace('{z}',hz);let lines=pstWrap(ctx,head,W-160);
+  while((lines.length>2||lines.some(l=>ctx.measureText(l).width>W-160))&&hz>64){hz-=6;ctx.font=HF.replace('{z}',hz);lines=pstWrap(ctx,head,W-160);}
+  lines=lines.slice(0,2);ctx.fillStyle=T.ink;
+  const hy=lines.length>1?250:300;lines.forEach((l,i)=>ctx.fillText(l,W/2,hy+i*hz*1.08));
+  const subY=hy+(lines.length-1)*hz*1.08+hz*0.62+40;
+  if(sub){ctx.font=TF.replace('{z}',pstFit(ctx,sub,TF,44,W-160,28));ctx.fillStyle=T.soft;ctx.fillText(sub,W/2,subY);}
+  // the photo in a lit circle with a dashed ring and a few sparkles
+  const R=262,cx=W/2,cy=Math.max(subY+R+48,720);
+  const rg=ctx.createRadialGradient(cx,cy,R*0.3,cx,cy,R*1.25);rg.addColorStop(0,T.glow);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(cx,cy,R*1.25,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.setLineDash([6,10]);ctx.strokeStyle=T.pillLine;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R+70,0,Math.PI*2);ctx.stroke();ctx.restore();
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=50;ctx.shadowOffsetY=22;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore();
+  if(PST.img){const im=PST.img,s=Math.max((2*R)/im.width,(2*R)/im.height),w=im.width*s,h=im.height*s;
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,R-10,0,Math.PI*2);ctx.clip();ctx.drawImage(im,cx-w/2,cy-h/2,w,h);ctx.restore();}
+  ctx.strokeStyle=T.card;ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,R-7,0,Math.PI*2);ctx.stroke();
+  pstSpark(ctx,cx+R+40,cy-R*0.62,40,T.soft);pstSpark(ctx,cx-R-60,cy+R*0.55,26,T.soft);pstSpark(ctx,cx-R*0.9,cy-R*0.95,16,T.soft);
+  // three feature pills
+  const chips=[$('#pstC1').value,$('#pstC2').value,$('#pstC3').value].map(x=>x.trim()).filter(Boolean);
+  const chY=cy+R+64;
+  if(chips.length){ctx.font=TF.replace('{z}',34);let ws=chips.map(c=>ctx.measureText(c).width+70),tot=ws.reduce((a,b)=>a+b,0)+24*(chips.length-1),sc=Math.min(1,(W-120)/tot);
+    if(sc<1){ctx.font=TF.replace('{z}',Math.floor(34*sc));ws=chips.map(c=>ctx.measureText(c).width+56);tot=ws.reduce((a,b)=>a+b,0)+18*(chips.length-1);}
+    let x=W/2+tot/2;chips.forEach((c,i)=>{const w=ws[i];x-=w;pstRR(ctx,x,chY-38,w,76,38);ctx.fillStyle=T.pill;ctx.fill();ctx.strokeStyle=T.pillLine;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=T.ink;ctx.fillText(c,x+w/2,chY+2);x-=(sc<1?18:24);});}
+  // price and phone on a card at the bottom
+  const price=$('#pstPrice').value.trim(),phone=$('#pstPhone').value.trim();
+  if(price||phone){const y=H-176;pstRR(ctx,70,y,W-140,140,34);ctx.fillStyle=T.card;ctx.fill();
+    ctx.textAlign='right';ctx.fillStyle=T.cardSoft;ctx.font=TF.replace('{z}',30);if(price)ctx.fillText('نرخ',W-120,y+38);
+    ctx.fillStyle=T.cardInk;ctx.font=HF.replace('{z}',pstFit(ctx,price,HF,62,500,36));if(price)ctx.fillText(price,W-120,y+94);
+    ctx.textAlign='left';ctx.fillStyle=T.cardSoft;ctx.font=TF.replace('{z}',30);if(phone){ctx.direction='rtl';ctx.textAlign='left';ctx.fillText('بۆ داواکردن',120,y+38);}
+    ctx.direction='ltr';ctx.textAlign='left';ctx.fillStyle=T.cardInk;ctx.font='700 56px Arial, sans-serif';if(phone)ctx.fillText(phone,120,y+94);}
+}
+async function openPoster(){
+  if(!FI.data)return;
+  $('#pstSheet').hidden=false;pstFill();PST.img=null;
+  await pstFonts();
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{PST.img=im;pstDraw();};im.onerror=()=>{PST.img=null;pstDraw();};im.src=FI.data;
+  pstDraw();
+}
+function pstBlob(){return new Promise(ok=>$('#pstCv').toBlob(b=>ok(b),'image/png'));}
+function pstFile(){return (($('#pstHead').value.trim()||'poster').replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,40)||'poster')+'.png';}
+$('#fPoster').addEventListener('click',openPoster);
+$('#pstTh').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;PST.th=b.dataset.th;$$('#pstTh [data-th]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pstDraw();});
+$('#pstSheet').addEventListener('input',e=>{if(e.target.matches('#pstSheet input'))pstDraw();});
+$('#pstSave').addEventListener('click',async()=>{const b=await pstBlob();if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=pstFile();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
+$('#pstShare').addEventListener('click',async()=>{const b=await pstBlob();if(!b)return;const f=new File([b],pstFile(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(_){}}else $('#pstSave').click();});
+$('#pstAi').addEventListener('click',async()=>{
+  const btn=$('#pstAi');if(PST.busy||!FI.data)return;PST.busy=true;btn.disabled=true;btn.querySelector('span').textContent='دەنووسرێت…';
+  try{
+    const t=await aiAsk(FI.data,'You write the text for an Instagram product poster for a shop in Kurdistan (Iraq). Look at the photo and the product name. '+
+      'Write in Kurdish Sorani (Arabic script). Reply with exactly these lines and nothing else:\nHEAD: a catchy 2 to 4 word headline (may end with !)\nSUB: one short line saying what the product is and its main benefit (at most 7 words; brand names may stay in Latin)\n'+
+      'C1: a feature in 1 to 3 words\nC2: another feature in 1 to 3 words\nC3: a short call to action in 1 to 3 words\nNo prices, no emojis, no quotes. Product name: «'+($('#fName').value.trim()||'').slice(0,80)+'»');
+    const get=k=>{const m=new RegExp('^\\s*'+k+'\\s*[:：]\\s*(.+)$','mi').exec(String(t||''));return m?m[1].replace(/["«»“”*]/g,'').trim():'';};
+    const v={pstHead:get('HEAD'),pstSub:get('SUB'),pstC1:get('C1'),pstC2:get('C2'),pstC3:get('C3')};
+    if(!v.pstHead)throw Object.assign(new Error('blank'),{aiBlank:true});
+    for(const [id,x] of Object.entries(v))if(x)$('#'+id).value=x.slice(0,Number($('#'+id).maxLength)||60);
+    pstDraw();
+  }catch(e){toast(aiErrText(e)||'دەق نەنووسرا، دووبارە هەوڵ بدەرەوە.','error');}
+  finally{PST.busy=false;btn.disabled=false;btn.querySelector('span').textContent='نووسینی دەق بە AI';}
+});
+function closePoster(){$('#pstSheet').hidden=true;}
+$$('[data-pstclose]').forEach(b=>b.addEventListener('click',closePoster));
+$('#pstSheet').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closePoster();}});
 $('#fAiName').addEventListener('click',async()=>{
   const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
   btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';

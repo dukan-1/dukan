@@ -701,6 +701,7 @@ button.prow:hover{background:var(--sunk)}
 #pstCv{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#0f2041}
 .pst-th{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #pstSheet{z-index:46}
+#pbPrev{width:150px;height:auto;border-radius:10px;align-self:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #pstSheet .sheet-card{max-width:560px}
 .fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
 .bstyles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -1211,6 +1212,7 @@ window.FIREBASE_CONFIG = {
           <button type="button" id="mdScan" class="btn primary mdscan"><svg><use href="#i-cam"/></svg>سکانی بارکۆد</button>
           <button type="button" id="aiAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>نووسینی تێبینی بۆ هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
           <button type="button" id="rnAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>گۆڕینی ناوی هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
+          <button type="button" id="pbAll" class="ainote aiall" data-owner>🖼 <span>پۆستەر بۆ هەموو کاڵاکان</span></button>
           <p class="hint" style="margin:0">بارکۆدی کاڵاکە سکان بکە، ڕاستەوخۆ داوای وێنە و تێبینی دەکات. کە پاشەکەوتت کرد لە ماڵپەڕەکەش دەردەکەون. کاڵای بێ بارکۆد لە خوارەوە بە ناو بدۆزەوە.</p>
           <div class="psearch"><label for="mdQ" class="sr">گەڕان بە ناو یان بارکۆد</label><input id="mdQ" class="inp" type="search" placeholder="ناو یان بارکۆد بنووسە" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
           <div class="pkinds" id="mdKinds" role="group" aria-label="پیشاندان">
@@ -1576,6 +1578,26 @@ window.FIREBASE_CONFIG = {
         <div class="field"><label for="pstPhone">ژمارە</label><input id="pstPhone" class="inp ltr-in" maxlength="20"></div>
       </div>
       <div class="tools"><button type="button" class="btn primary" id="pstShare">ناردن / هاوبەشکردن</button><button type="button" class="btn ghost" id="pstSave">داگرتنی وێنە</button></div>
+    </div>
+  </div>
+  <div id="pbSheet" class="sheet" hidden>
+    <div class="sheet-bg" data-pbclose></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+      <div class="sheet-head"><h2 id="pbTitle">پۆستەر بۆ هەموو کاڵاکان</h2><button type="button" class="x" data-pbclose aria-label="داخستن">×</button></div>
+      <p class="hint" style="margin:0">بۆ هەر کاڵایەکی وێنەدار پۆستەرێک دروست دەکرێت و هەموویان وەک فایلی ZIP دادەبەزن (هەر ٥٠ پۆستەر لە فایلێکدا). ناوی هەر وێنەیەک ناوی کاڵاکەیە.</p>
+      <p id="pbCount" style="margin:0;font-weight:700"></p>
+      <div class="cchips pst-th" id="pbTh" role="group" aria-label="ڕەنگ">
+        <button type="button" data-th="navy" aria-pressed="true">شینی تۆخ</button>
+        <button type="button" data-th="ivory" aria-pressed="false">کرێمی</button>
+        <button type="button" data-th="noir" aria-pressed="false">ڕەش و زێڕ</button>
+        <button type="button" data-th="rose" aria-pressed="false">پەمەیی</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="pbAi"> <span>سەردێڕی تایبەت بۆ هەر کاڵایەک بە AI بنووسە (بۆ هەر کاڵایەک چەند چرکەیەک)</span></label>
+      <label class="chk"><input type="checkbox" id="pbStock" checked> <span>تەنها ئەو کاڵایانەی لە ماڵپەڕ پیشان دەدرێن</span></label>
+      <div id="pbProg" hidden><div class="aibar"><i id="pbBar"></i></div><p id="pbStat" class="hint" style="margin:6px 0 0"></p></div>
+      <p id="pbMsg" class="banner" style="margin:0" hidden></p>
+      <canvas id="pbPrev" width="270" height="338" hidden></canvas>
+      <div class="tools"><button type="button" id="pbGo" class="btn primary">دەست پێ بکە</button><button type="button" id="pbStop" class="btn ghost" hidden>ڕاگرتن</button></div>
     </div>
   </div>
   <div id="mediaSheet" class="sheet" hidden>
@@ -5643,16 +5665,18 @@ function pstFonts(){
 }
 function pstPhone(wa){const d=String(wa||'').replace(/\D/g,'');if(/^964\d{10}$/.test(d)){const r='0'+d.slice(3);return r.slice(0,4)+' '+r.slice(4,7)+' '+r.slice(7);}return d;}
 function pstSplitName(n){const m=String(n||'').split(/\s+[—–-]\s+/);return {ku:(m[0]||'').trim(),en:(m[1]||'').trim()};}
-function pstFill(){
-  const p=S.editing?S.products.get(S.editing):null,name=$('#fName').value.trim()||(p&&p.name)||'',sp=pstSplitName(name);
-  const note=$('#fNote').value||'',keys=note.split('\n').map(x=>x.trim()).filter(x=>/^✦/.test(x)).map(x=>x.replace(/^✦\s*/,''));
+function pstFill(o){
+  const p=S.editing?S.products.get(S.editing):null;
+  o=o||{name:$('#fName').value.trim()||(p&&p.name)||'',note:$('#fNote').value||'',retail:Number($('#fRetail')&&$('#fRetail').value)||(p&&p.retail)||0};
+  const name=o.name||'',sp=pstSplitName(name);
+  const note=o.note||'',keys=note.split('\n').map(x=>x.trim()).filter(x=>/^✦/.test(x)).map(x=>x.replace(/^✦\s*/,''));
   const latin=(sp.en||name).match(/[A-Za-z][A-Za-z0-9&'.-]*/);
   $('#pstHead').value=sp.ku||name.slice(0,40);
   $('#pstSub').value=(keys[0]||'').slice(0,60);
   const ch=[keys[1],keys[2]].filter(Boolean).map(x=>x.slice(0,22));while(ch.length<3)ch.push(['کوالیتی بەرز','نرخی گونجاو','بەردەستە ئێستا'][ch.length]);
   $('#pstC1').value=ch[0];$('#pstC2').value=ch[1];$('#pstC3').value=ch[2];
   $('#pstBrand').value=latin?latin[0].toUpperCase().slice(0,20):'';
-  const r=Number($('#fRetail')&&$('#fRetail').value)||(p&&p.retail)||0;$('#pstPrice').value=r?fmt(r)+' دینار':'';
+  const r=Number(o.retail)||0;$('#pstPrice').value=r?fmt(r)+' دینار':'';
   $('#pstPhone').value=pstPhone(S.shopWa);
 }
 function pstWrap(ctx,t,maxW){const w=String(t).split(/\s+/),out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(ctx.measureText(n).width>maxW&&cur){out.push(cur);cur=x;}else cur=n;}if(cur)out.push(cur);return out;}
@@ -5721,20 +5745,100 @@ $('#pstShare').addEventListener('click',async()=>{const b=await pstBlob();if(!b)
 $('#pstAi').addEventListener('click',async()=>{
   const btn=$('#pstAi');if(PST.busy||!FI.data)return;PST.busy=true;btn.disabled=true;btn.querySelector('span').textContent='دەنووسرێت…';
   try{
-    const t=await aiAsk(FI.data,'You write the text for an Instagram product poster for a shop in Kurdistan (Iraq). Look at the photo and the product name. '+
-      'Write in Kurdish Sorani (Arabic script). Reply with exactly these lines and nothing else:\nHEAD: a catchy 2 to 4 word headline (may end with !)\nSUB: one short line saying what the product is and its main benefit (at most 7 words; brand names may stay in Latin)\n'+
-      'C1: a feature in 1 to 3 words\nC2: another feature in 1 to 3 words\nC3: a short call to action in 1 to 3 words\nNo prices, no emojis, no quotes. Product name: «'+($('#fName').value.trim()||'').slice(0,80)+'»');
-    const get=k=>{const m=new RegExp('^\\s*'+k+'\\s*[:：]\\s*(.+)$','mi').exec(String(t||''));return m?m[1].replace(/["«»“”*]/g,'').trim():'';};
-    const v={pstHead:get('HEAD'),pstSub:get('SUB'),pstC1:get('C1'),pstC2:get('C2'),pstC3:get('C3')};
-    if(!v.pstHead)throw Object.assign(new Error('blank'),{aiBlank:true});
-    for(const [id,x] of Object.entries(v))if(x)$('#'+id).value=x.slice(0,Number($('#'+id).maxLength)||60);
+    await pstAiFill(FI.data,$('#fName').value.trim());
     pstDraw();
   }catch(e){toast(aiErrText(e)||'دەق نەنووسرا، دووبارە هەوڵ بدەرەوە.','error');}
   finally{PST.busy=false;btn.disabled=false;btn.querySelector('span').textContent='نووسینی دەق بە AI';}
 });
+async function pstAiFill(img,name){
+    const t=await aiAsk(img,'You write the text for an Instagram product poster for a shop in Kurdistan (Iraq). Look at the photo and the product name. '+
+      'Write in Kurdish Sorani (Arabic script). Reply with exactly these lines and nothing else:\nHEAD: a catchy 2 to 4 word headline (may end with !)\nSUB: one short line saying what the product is and its main benefit (at most 7 words; brand names may stay in Latin)\n'+
+      'C1: a feature in 1 to 3 words\nC2: another feature in 1 to 3 words\nC3: a short call to action in 1 to 3 words\nNo prices, no emojis, no quotes. Product name: «'+String(name||'').slice(0,80)+'»');
+    const get=k=>{const m=new RegExp('^\\s*'+k+'\\s*[:：]\\s*(.+)$','mi').exec(String(t||''));return m?m[1].replace(/["«»“”*]/g,'').trim():'';};
+    const v={pstHead:get('HEAD'),pstSub:get('SUB'),pstC1:get('C1'),pstC2:get('C2'),pstC3:get('C3')};
+    if(!v.pstHead)throw Object.assign(new Error('blank'),{aiBlank:true});
+    for(const [id,x] of Object.entries(v))if(x)$('#'+id).value=x.slice(0,Number($('#'+id).maxLength)||60);
+}
 function closePoster(){$('#pstSheet').hidden=true;}
 $$('[data-pstclose]').forEach(b=>b.addEventListener('click',closePoster));
 $('#pstSheet').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closePoster();}});
+
+/* ---------- posters for every item at once, saved as ZIP files (stored, no compression: JPEGs do not shrink) ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipBlob(files){   // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+    c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);off+=30+nm.length+sz;
+  }
+  const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'});
+}
+function dlBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);}
+const PB={run:false,stop:false,th:'navy',wl:null};
+function pbTargets(){return Array.from(S.products.values()).filter(p=>p.imgV&&(!$('#pbStock').checked||p.web!==false)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));}
+function pbMsg(t,err,good){const m=$('#pbMsg');m.textContent=t||'';m.hidden=!t;m.className='banner'+(err?' err':'')+(good?' good':'');}
+function pbPaint(){const n=pbTargets().length;$('#pbCount').textContent=fmt(n)+' کاڵای وێنەدار'+(n?' · نزیکەی '+fmt(Math.ceil(n/50))+' فایلی ZIP':'');$('#pbGo').hidden=PB.run||!n;$('#pbStop').hidden=!PB.run;}
+function pbImg(src){return new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src;});}
+function pbSafe(n,used){let b=String(n||'poster').replace(/[\\/:*?"<>|#%&{}$!'@+`=]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'poster',x=b,k=2;while(used.has(x))x=b+' '+(k++);used.add(x);return x+'.jpg';}
+async function pbRun(){
+  if(PB.run||S.role!=='owner')return;
+  const list=pbTargets(),total=list.length;if(!total)return;
+  PB.run=true;PB.stop=false;pbMsg('');pbPaint();$('#pbPrev').hidden=false;
+  try{if(navigator.wakeLock)PB.wl=await navigator.wakeLock.request('screen');}catch(_){}
+  await pstFonts();
+  const keepTh=PST.th;PST.th=PB.th;
+  const useAi=$('#pbAi').checked,gap=typeof window.__aiGap==='number'?window.__aiGap:4000;
+  let batch=[],part=1,done=0,bad=0,n=0,aiOff=false;const used=new Set();
+  const flush=()=>{if(!batch.length)return;dlBlob(zipBlob(batch),'posters-'+part+'.zip');part++;batch=[];};
+  $('#pbProg').hidden=false;
+  for(const p0 of list){
+    if(PB.stop)break;
+    const p=S.products.get(p0.id);n++;
+    $('#pbStat').textContent=fmt(n)+' لە '+fmt(total)+' · ئێستا: '+(p?p.name:'');$('#pbBar').style.width=Math.round(n*100/total)+'%';
+    if(!p||!p.imgV)continue;
+    let src=null;try{const sn=await getDoc(doc(db,'pimg',p.id));src=sn.exists()?(sn.data().d||sn.data().u||null):null;}catch(_){}
+    const im=src?await pbImg(src):null;if(!im){bad++;continue;}
+    pstFill({name:p.name,note:p.note||'',retail:p.retail||0});
+    if(useAi&&!aiOff){
+      for(let t=0;t<3&&!PB.stop;t++){
+        try{await pstAiFill(src,p.name);break;}
+        catch(e){const k=aiKind(e);if(k==='rate'&&t<2){$('#pbStat').textContent='داواکاری زۆر بوو، کەمێک چاوەڕێ دەکات…';await sleep(t?40000:20000);continue;}
+          if(k==='day'||k==='check'||k==='setup'||k==='loc'){aiOff=true;pbMsg('AI ڕاگیرا ('+aiErrText(e)+')؛ پۆستەرەکانی تر بە ناو و تێبینی خۆیان دروست دەکرێن.',true);}break;}
+      }
+    }
+    PST.img=im;pstDraw();
+    const pv=$('#pbPrev').getContext('2d');pv.drawImage($('#pstCv'),0,0,270,338);
+    const blob=await new Promise(ok=>$('#pstCv').toBlob(ok,'image/jpeg',0.88));
+    if(blob){batch.push({name:pbSafe(p.name,used),data:new Uint8Array(await blob.arrayBuffer())});done++;}
+    if(batch.length>=50)flush();
+    if(useAi&&!aiOff&&n<total&&!PB.stop)await sleep(gap);
+  }
+  flush();
+  PST.th=keepTh;PST.img=null;
+  try{if(PB.wl)await PB.wl.release();}catch(_){}
+  PB.wl=null;PB.run=false;
+  const sum=fmt(done)+' پۆستەر دروست کرا و دابەزی'+(bad?'، '+fmt(bad)+' وێنە نەکرانەوە':'')+'.';
+  if(PB.stop)pbMsg('ڕاگیرا. '+sum);else if(!$('#pbMsg').classList.contains('err'))pbMsg(sum,false,true);
+  PB.stop=false;pbPaint();
+}
+$('#pbAll').addEventListener('click',()=>{if(S.role!=='owner')return;$('#pbSheet').hidden=false;if(!PB.run){pbMsg('');$('#pbProg').hidden=true;$('#pbPrev').hidden=true;}pbPaint();});
+$('#pbTh').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b||PB.run)return;PB.th=b.dataset.th;$$('#pbTh [data-th]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+$('#pbStock').addEventListener('change',pbPaint);
+$('#pbGo').addEventListener('click',pbRun);
+$('#pbStop').addEventListener('click',()=>{PB.stop=true;});
+function closePb(){if(PB.run){if(!confirm('دروستکردنی پۆستەرەکان ڕابگیرێت؟'))return;PB.stop=true;}$('#pbSheet').hidden=true;}
+$$('[data-pbclose]').forEach(b=>b.addEventListener('click',closePb));
+$('#pbSheet').addEventListener('keydown',e=>{if(e.key==='Escape')closePb();});
 $('#fAiName').addEventListener('click',async()=>{
   const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
   btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';

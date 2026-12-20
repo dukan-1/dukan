@@ -711,6 +711,7 @@ button.prow:hover{background:var(--sunk)}
 #styList input{width:20px;height:20px;flex:none}
 #pbPrev{width:150px;height:auto;border-radius:10px;align-self:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #pstSheet .sheet-card{max-width:560px}
+.offr{display:inline-block;font-size:11px;font-weight:700;color:var(--retail);background:var(--retail-soft);border-radius:999px;padding:0 8px;margin-inline-start:4px}
 .fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
 .bstyles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .fbeau-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -777,6 +778,7 @@ button.prow:hover{background:var(--sunk)}
 .offi:has(input:checked){border-color:var(--retail);background:var(--retail-soft)}
 .offi input{position:absolute;top:8px;inset-inline-start:8px;width:20px;height:20px;accent-color:var(--retail)}
 .offi img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
+.offvs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.offvs>span{display:flex;flex-direction:column;align-items:center;gap:2px}.offvs small{font-size:11px;color:var(--muted)}.offvs>span:last-child small{color:var(--retail);font-weight:700}
 .offi .offn{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .offi .offs{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .wo{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -1246,6 +1248,7 @@ window.FIREBASE_CONFIG = {
         </div>
         <div id="offBox" class="offbox" hidden>
           <div class="offh"><b>دۆزینەوەی وێنە بە بارکۆد</b><p class="hint" style="margin:4px 0 0">بارکۆدی کاڵا بێ وێنەکان لە بنکەی زانیاری جیهانیی کاڵاکان دەگەڕێت (Open Beauty Facts و Open Food Facts). پێش پاشەکەوتکردن هەموو وێنەکان دەبینیت و خۆت هەڵیاندەبژێریت. کاڵای ناوخۆیی و براندی بچووک زۆرجار لەوێ نین.</p></div>
+          <label class="chk" style="font-size:14px"><input type="checkbox" id="offAll"> <span>کاڵا وێنەدارەکانیش: ئەگەر وێنەی فەرمی هەبوو، لە جیاتی وێنەی ئێستا</span></label>
           <button type="button" id="offGo" class="btn primary">دەستپێکردنی گەڕان</button>
           <div id="offProg" class="sec" style="gap:6px" hidden><div class="offbar"><i id="offBar"></i></div><p id="offText" class="hint" style="margin:0"></p><button type="button" id="offStop" class="btn ghost sm" style="align-self:flex-start">وەستاندن</button></div>
           <div id="offRes" class="sec" style="gap:8px" hidden>
@@ -1666,6 +1669,9 @@ window.FIREBASE_CONFIG = {
               <button type="button" id="fImgDel" class="btn ghost sm" hidden>لابردن</button>
               <button type="button" id="fImgAi" class="btn ghost sm ai-b" hidden><svg><use href="#i-spark"/></svg><span>جوانکردنی وێنە</span></button>
               <button type="button" id="fPoster" class="btn ghost sm" hidden>🖼 پۆستەری سۆشیال میدیا</button>
+              <button type="button" id="fGoogle" class="btn ghost sm">🔍 وێنەی فەرمی لە Google</button>
+              <button type="button" id="fSplit" class="btn ghost sm" hidden>🎨 دیزاینی دابەشبوو</button>
+              <button type="button" id="fSplitBack" class="btn ghost sm" hidden>↩ وێنەی پێشوو</button>
             </div>
           </div>
           <div class="fbeau" id="fBeau" hidden>
@@ -4007,9 +4013,9 @@ function paintImg(){
   const box=$('#fImgPrev');
   if(FI.data){box.classList.add('has');box.innerHTML='<img alt="" src="'+esc(FI.data)+'">';}
   else{box.classList.remove('has');box.innerHTML='<span>'+(FI.loading?'بار دەکرێت…':'وێنە نییە')+'</span>';}
-  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fPoster').hidden=!FI.data;$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
+  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fPoster').hidden=!FI.data;$('#fSplit').hidden=!FI.data;$('#fSplitBack').hidden=!(FSPL&&FSPL.prev);$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
 }
-function resetImg(){beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
+function resetImg(){if(FSPL)FSPL.prev=null;beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
 async function shrinkImage(file){
   const url=URL.createObjectURL(file);
   try{
@@ -4882,14 +4888,15 @@ $('#sExport').addEventListener('click',()=>{
 const OFF_HOSTS=['https://world.openbeautyfacts.org','https://world.openfoodfacts.org'];
 const OFF_FIELDS='code,product_name,brands,image_front_url,image_url,selected_images';
 const OFF_CHUNK=20,OFF_GAP=6600,OFF_GAP1=4600;
-const OFF={run:0,busy:false,done:0,total:0,found:[],ready:false,last:0,reach:0,fail:0,stopped:false,wait:'',t0:0,saving:false,drawn:'',lock:null};
+const OFF={all:false,run:0,busy:false,done:0,total:0,found:[],ready:false,last:0,reach:0,fail:0,stopped:false,wait:'',t0:0,saving:false,drawn:'',lock:null};
 // The databases keep barcodes normalised: leading zeros dropped, then up to 7 digits padded to 8, and 9 to 12 digits to 13.
 function offNorm(c){c=c.replace(/^0+/,'');return c.length<=7?c.padStart(8,'0'):c.length<=12?c.padStart(13,'0'):c;}
 // Shop-made codes (in-store, weighed-goods and company-only ranges) belong to unrelated products in the databases.
 function offInternal(n){return n.length===13?/^(2|0[24])/.test(n):n.length===8&&/^[02]/.test(n);}
-function offCandidates(){return Array.from(S.products.values()).filter(p=>{const c=codeKey(p.barcode||'');return p.web!==false&&!p.imgV&&/^\d{8,14}$/.test(c)&&!offInternal(offNorm(c));});}
+function offCandidates(){return Array.from(S.products.values()).filter(p=>{const c=codeKey(p.barcode||'');return p.web!==false&&(OFF.all||!p.imgV)&&/^\d{8,14}$/.test(c)&&!offInternal(offNorm(c));});}
 // Still worth a photo from the databases: not deleted, not hidden, no photo yet and the same barcode as when it was looked up.
-function offStill(pid,code){const p=S.products.get(pid);return !!p&&!p.imgV&&p.web!==false&&codeKey(p.barcode||'')===code;}
+// iv: the photo version when the item was looked up (0: none), so a photo changed meanwhile is not overwritten.
+function offStill(pid,code,iv){const p=S.products.get(pid);return !!p&&(iv===undefined?(OFF.all||!p.imgV):(Number(p.imgV)||0)===iv)&&p.web!==false&&codeKey(p.barcode||'')===code;}
 async function offWait(gap,run){
   for(;;){if(run!==OFF.run)return false;const t=OFF.last+gap-Date.now();if(t<=0)break;await sleep(Math.min(t,1000));}
   OFF.last=Date.now();return true;
@@ -4997,7 +5004,7 @@ async function offRun(){
         const ps=left.get(n);if(!ps)continue;left.delete(n);
         let im=pics.get(hit.url);
         if(im===undefined){im=await offImage(hit.url);if(run!==OFF.run)return;pics.set(hit.url,im);}
-        for(const p of ps){OFF.done++;const c=codeKey(p.barcode||'');if(im&&offStill(p.id,c))OFF.found.push(Object.assign({pid:p.id,name:S.products.get(p.id).name,barcode:p.barcode,code:c,src:hit.src,on:true},im));}
+        for(const p of ps){OFF.done++;const c=codeKey(p.barcode||'');{const iv=Number(S.products.get(p.id)&&S.products.get(p.id).imgV)||0;if(im&&offStill(p.id,c,iv))OFF.found.push(Object.assign({pid:p.id,name:S.products.get(p.id).name,barcode:p.barcode,code:c,src:hit.src,on:true,iv:iv},im));}}
         paintOff();
       }
     }
@@ -5011,14 +5018,15 @@ async function offRun(){
 }
 function offReset(){OFF.run++;Object.assign(OFF,{busy:false,done:0,total:0,found:[],ready:false,reach:0,fail:0,stopped:false,wait:'',drawn:''});offLock(false);paintOff();}
 function offSaveLabel(){
-  const on=OFF.found.filter(f=>f.on&&offStill(f.pid,f.code)).length,b=$('#offSave');
+  const on=OFF.found.filter(f=>f.on&&offStill(f.pid,f.code,f.iv)).length,b=$('#offSave');
   b.disabled=!on;b.textContent=on?('پاشەکەوتکردنی '+fmt(on)+' وێنە'):'هیچ وێنەیەک هەڵنەبژێردراوە';
 }
 function paintOff(){
   if(S.tab!=='products'||S.pview!=='photo')return;
   const idle=!OFF.busy&&!OFF.ready;
   $('#offGo').hidden=!idle;$('#offProg').hidden=!OFF.busy;$('#offRes').hidden=!OFF.ready;
-  if(idle){const n=offCandidates().length;$('#offGo').disabled=!n;$('#offGo').textContent=n?('گەڕان بۆ '+fmt(n)+' کاڵا'):'هیچ کاڵایەکی بێ وێنە بە بارکۆدەوە نییە';}
+  $('#offAll').closest('label').hidden=!idle;
+  if(idle){const n=offCandidates().length;$('#offGo').disabled=!n;$('#offGo').textContent=n?('گەڕان بۆ '+fmt(n)+' کاڵا'):(OFF.all?'هیچ کاڵایەک بە بارکۆدەوە نییە':'هیچ کاڵایەکی بێ وێنە بە بارکۆدەوە نییە');}
   if(OFF.busy){
     $('#offBar').style.width=(OFF.total?Math.round(OFF.done/OFF.total*100):0)+'%';
     // Time left: the planned calls, or the pace so far if that is slower (photos to download, waits).
@@ -5040,13 +5048,14 @@ function paintOff(){
     $('#offSum').textContent=t;
     // Drawn again only when the set changes (a product got a photo elsewhere, was deleted…), so ticks,
     // scrolling and the decoded photos survive the many repaints while the shop is selling.
-    const live=[];OFF.found.forEach((f,i)=>{if(offStill(f.pid,f.code))live.push(i);});
+    const live=[];OFF.found.forEach((f,i)=>{if(offStill(f.pid,f.code,f.iv))live.push(i);});
     const key=live.join(',');
     if(key!==OFF.drawn){
       const L=$('#offList'),y=L.scrollTop;OFF.drawn=key;
       L.innerHTML=live.map(i=>{const f=OFF.found[i];return '<label class="offi"><input type="checkbox" data-off="'+i+'"'+(f.on?' checked':'')+' aria-label="'+esc(f.name)+'">'+
-        '<img alt="" loading="lazy" decoding="async" src="'+esc(f.d||f.u)+'"><span class="offn">'+esc(f.name)+'</span><span class="offs">'+esc(f.src||'')+' <span class="num">'+esc(f.barcode||'')+'</span></span></label>';}).join('');
+        (f.iv?'<span class="offvs"><span><img alt="" decoding="async" data-offold="'+esc(f.pid)+'"><small>ئێستا</small></span><span><img alt="" decoding="async" src="'+esc(f.d||f.u)+'"><small>فەرمی</small></span></span>':'<img alt="" loading="lazy" decoding="async" src="'+esc(f.d||f.u)+'">')+'<span class="offn">'+esc(f.name)+(f.iv?' <span class="offr">لە جیاتی وێنەی ئێستا</span>':'')+'</span><span class="offs">'+esc(f.src||'')+' <span class="num">'+esc(f.barcode||'')+'</span></span></label>';}).join('');
       L.scrollTop=y;
+      $$('#offList img[data-offold]').forEach(im=>{const p=S.products.get(im.dataset.offold);pimgLoad(p).then(src=>{if(src&&im.isConnected)im.src=src;});});
     }
     $('#offSave').hidden=!live.length;
     if(!OFF.saving)offSaveLabel();
@@ -5055,7 +5064,7 @@ function paintOff(){
 }
 async function offSave(){
   if(OFF.saving)return;
-  const pick=OFF.found.filter(f=>f.on&&offStill(f.pid,f.code));
+  const pick=OFF.found.filter(f=>f.on&&offStill(f.pid,f.code,f.iv));
   if(!pick.length){offReset();return;}
   // While saving, the products listener repaints this box after every batch; OFF.saving keeps the button busy.
   OFF.saving=true;const btn=$('#offSave');busy(btn,true,'پاشەکەوت دەکرێت…');$('#offCancel').disabled=true;
@@ -5067,7 +5076,7 @@ async function offSave(){
       part.forEach((f,k)=>{
         const v=now+i+k;
         b.set(doc(db,'pimg',f.pid),Object.assign(f.d?{d:f.d}:{u:f.u},{v:v,s:'off'}));
-        b.update(doc(db,'products',f.pid),{imgV:v,imgS:'off'});
+        b.update(doc(db,'products',f.pid),{imgV:v,imgS:'off',imgSt:deleteField()});
         ch[f.pid]=pubWanted(Object.assign({},S.products.get(f.pid),{imgV:v}))||deleteField();
       });
       b.set(doc(db,'pub','cat'),{p:ch,upd:serverTimestamp()},{merge:true});
@@ -5082,6 +5091,7 @@ async function offSave(){
   }
   finally{OFF.saving=false;if(btn.isConnected)busy(btn,false);paintOff();}
 }
+$('#offAll').addEventListener('change',e=>{OFF.all=e.target.checked;paintOff();});
 $('#offGo').addEventListener('click',()=>{offRun();});
 $('#offStop').addEventListener('click',()=>{OFF.run++;Object.assign(OFF,{busy:false,ready:true,stopped:true,wait:''});offLock(false);paintOff();});
 $('#offCancel').addEventListener('click',()=>{if(!OFF.saving)offReset();});
@@ -6041,6 +6051,30 @@ $('#styUndo').addEventListener('click',styUndo);
 function closeSty(){if(STY.run){if(!confirm('دروستکردنی دیزاینەکان ڕابگیرێت؟'))return;STY.stop=true;}$('#stySheet').hidden=true;}
 $$('[data-styclose]').forEach(b=>b.addEventListener('click',closeSty));
 $('#stySheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeSty();});
+
+/* ---------- in the product form: find the official photo on Google, and put a photo in the split design ---------- */
+var FSPL={prev:null,busy:false};
+$('#fGoogle').addEventListener('click',()=>{
+  const name=$('#fName').value.trim(),sp=pstSplitName(name),bc=($('#fBarcode')&&$('#fBarcode').value.trim())||'';
+  const q=(sp.en||name).trim()||bc;
+  if(!q){toast('سەرەتا ناوی کاڵاکە بنووسە.','error');return;}
+  window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q+' product png'),'_blank','noopener');
+  toast('وێنەیەکی فەرمی بە باکگراوندی سپی هەڵبژێرە و پاشەکەوتی بکە، پاشان بە «لە گەلەری هەڵبژێرە» دایبنێ.');
+});
+$('#fSplit').addEventListener('click',async()=>{
+  if(FSPL.busy||!FI.data)return;FSPL.busy=true;const btn=$('#fSplit'),id=S.editing;btn.disabled=true;
+  try{
+    await pstFonts();const im=await pbImg(FI.data);if(!im)throw new Error('photo');
+    const r=segProduct(im);
+    const p={name:$('#fName').value.trim(),note:$('#fNote').value||''};
+    const d=await styJpeg(styDraw(r.canvas,r.box,p));if(!d)throw new Error('photo');
+    if(S.editing!==id||$('#sheet').hidden)return;
+    FSPL.prev=FI.data;FI.data=d;FI.changed=true;paintImg();
+    toast(r.ok?'دیزاینەکە دانرا؛ ئەگەر جوان نەبوو «↩ وێنەی پێشوو» دابگرە.':'باکگراوندەکە بە باشی لانەچوو؛ سەیری بکە، ئەگەر جوان نەبوو «↩ وێنەی پێشوو» دابگرە.',r.ok?'':'error');
+  }catch(e){toast('دیزاین نەکرا: '+errMsg(e),'error');}
+  finally{FSPL.busy=false;btn.disabled=false;}
+});
+$('#fSplitBack').addEventListener('click',()=>{if(!FSPL.prev)return;FI.data=FSPL.prev;FSPL.prev=null;FI.changed=true;paintImg();});
 $('#fAiName').addEventListener('click',async()=>{
   const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
   btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';

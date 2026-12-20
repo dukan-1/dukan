@@ -712,6 +712,8 @@ button.prow:hover{background:var(--sunk)}
 #pbPrev{width:150px;height:auto;border-radius:10px;align-self:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #pstSheet .sheet-card{max-width:560px}
 .offr{display:inline-block;font-size:11px;font-weight:700;color:var(--retail);background:var(--retail-soft);border-radius:999px;padding:0 8px;margin-inline-start:4px}
+#fImgAi,#fPoster,#fGoogle,#fSplit,#fSplitBack,#fBeau{display:none!important}
+#fMagic{order:-1}
 .fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
 .bstyles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .fbeau-res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1667,6 +1669,7 @@ window.FIREBASE_CONFIG = {
               <label class="btn ghost sm" for="fImgFile">لە گەلەری هەڵیبژێرە</label>
               <input type="file" id="fImgFile" accept="image/*" hidden>
               <button type="button" id="fImgDel" class="btn ghost sm" hidden>لابردن</button>
+              <button type="button" id="fMagic" class="btn primary sm ai-b" hidden><svg><use href="#i-spark"/></svg><span>ناو، تێبینی و وێنەی فەرمی</span></button>
               <button type="button" id="fImgAi" class="btn ghost sm ai-b" hidden><svg><use href="#i-spark"/></svg><span>جوانکردنی وێنە</span></button>
               <button type="button" id="fPoster" class="btn ghost sm" hidden>🖼 پۆستەری سۆشیال میدیا</button>
               <button type="button" id="fGoogle" class="btn ghost sm">🔍 وێنەی فەرمی لە Google</button>
@@ -4008,14 +4011,14 @@ const F={bc:$('#fBarcode'),name:$('#fName'),cost:$('#fCost'),stock:$('#fStock'),
 function plain(n){return n?String(n):'';}
 function newId(){return doc(collection(db,'products')).id;}
 // Photo in the product form: shrunk on the phone to a small JPEG, saved with the product.
-const FI={data:null,changed:false,loading:false};
+const FI={data:null,changed:false,loading:false,src:''};
 function paintImg(){
   const box=$('#fImgPrev');
   if(FI.data){box.classList.add('has');box.innerHTML='<img alt="" src="'+esc(FI.data)+'">';}
   else{box.classList.remove('has');box.innerHTML='<span>'+(FI.loading?'بار دەکرێت…':'وێنە نییە')+'</span>';}
-  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fPoster').hidden=!FI.data;$('#fSplit').hidden=!FI.data;$('#fSplitBack').hidden=!(FSPL&&FSPL.prev);$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
+  $('#fImgDel').hidden=!FI.data;$('#fImgAi').hidden=!FI.data;$('#fPoster').hidden=!FI.data;$('#fMagic').hidden=!FI.data;$('#fSplit').hidden=!FI.data;$('#fSplitBack').hidden=!(FSPL&&FSPL.prev);$('#fAiName').hidden=!FI.data;if(!FI.data)$('#fBeau').hidden=true;$('#fImgCamTxt').textContent=FI.data?'وێنەی نوێ بگرە':'وێنە بگرە';
 }
-function resetImg(){if(FSPL)FSPL.prev=null;beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
+function resetImg(){FI.src='';if(FSPL)FSPL.prev=null;beauReset();FI.data=null;FI.changed=false;FI.loading=false;$('#fWeb').checked=true;paintImg();}
 async function shrinkImage(file){
   const url=URL.createObjectURL(file);
   try{
@@ -4034,14 +4037,14 @@ async function fImgPick(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   const forId=S.editing;FI.loading=true;paintImg();
   const gen=FGEN;
-  try{const d=await shrinkImage(f);if(S.editing!==forId||FGEN!==gen)return;FI.data=d;FI.changed=true;
+  try{const d=await shrinkImage(f);if(S.editing!==forId||FGEN!==gen)return;FI.data=d;FI.src='';FI.changed=true;
     if(!$('#fNote').value.trim()&&!$('#fAiNote').disabled)aiAuto('f',d,F.name.value.trim(),forId);}
   catch(_){toast('وێنەکە نەخوێندرایەوە. وێنەیەکی تر هەڵبژێرە.','error');}
   finally{FI.loading=false;paintImg();}
 }
 $('#fImgCam').addEventListener('change',fImgPick);
 $('#fImgFile').addEventListener('change',fImgPick);
-$('#fImgDel').addEventListener('click',()=>{FI.data=null;FI.changed=true;paintImg();});
+$('#fImgDel').addEventListener('click',()=>{FI.data=null;FI.src='';FI.changed=true;paintImg();});
 
 /* ---------- a beautiful backdrop for the product photo, made by an image model; the owner sees it before it is used ---------- */
 const AI_IMG_MODELS=['gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-3-pro-image','gemini-3.1-flash-image-preview','gemini-2.5-flash-image'];
@@ -4252,7 +4255,8 @@ $('#pForm').addEventListener('submit',async e=>{
     if(dStock){data.lastMove=logMove(b,[{pid:id,name:data.name,delta:dStock,from:oldStock}],prev?'adjust':'create','');data.lastBy=S.user.uid;}
     b.set(doc(db,'products',id),data);
     if(owner||(S.perm.cost&&!$('#fCostWrap').hidden&&F.cost.value.trim()!==''))b.set(doc(db,'costs',id),costData(id,cost));
-    if(FI.changed){if(FI.data)b.set(doc(db,'pimg',id),{d:FI.data,v:imgV});else if(prev&&prev.imgV)b.delete(doc(db,'pimg',id));}
+    if(FI.changed&&FI.data&&FI.src==='off'){data.imgS='off';}
+    if(FI.changed){if(FI.data)b.set(doc(db,'pimg',id),FI.src==='off'?{d:FI.data,v:imgV,s:'off'}:{d:FI.data,v:imgV});else if(prev&&prev.imgV)b.delete(doc(db,'pimg',id));}
     pubPut(b,id,data);
     const r=await commitSoft(b.commit());
     const p=Object.assign({id:id},data);
@@ -6075,6 +6079,43 @@ $('#fSplit').addEventListener('click',async()=>{
   finally{FSPL.busy=false;btn.disabled=false;}
 });
 $('#fSplitBack').addEventListener('click',()=>{if(!FSPL.prev)return;FI.data=FSPL.prev;FSPL.prev=null;FI.changed=true;paintImg();});
+
+/* ---------- one button in the product form: name and note from the photo, and the official photo by barcode ---------- */
+async function offOne(code){
+  const c=codeKey(code||'');if(!/^\d{8,14}$/.test(c))return null;
+  const n=offNorm(c);if(offInternal(n))return null;
+  for(const h of OFF_HOSTS){
+    try{
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+      const r=await fetch(h+'/api/v2/product/'+n+'.json?fields='+OFF_FIELDS,{signal:ac.signal});clearTimeout(tm);
+      if(!r.ok)continue;const j=await r.json();const hit=j&&j.product&&offHit(j.product);if(!hit)continue;
+      const im=await offImage(hit.url);if(im&&im.d)return im.d;
+    }catch(_){}
+  }
+  return null;
+}
+$('#fMagic').addEventListener('click',async()=>{
+  const btn=$('#fMagic'),id=S.editing,img=FI.data;if(btn.disabled||!img||FI.loading)return;
+  const same=()=>S.editing===id&&!$('#sheet').hidden;
+  btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='کار دەکرێت…';
+  const done=[],miss=[];let err=null;
+  const nameJob=aiAsk(img,rnPrompt($('#fName').value.trim())).then(rnClean).catch(e=>{err=err||e;return '';});
+  const offJob=offOne($('#fBarcode').value);
+  try{
+    const nm=await nameJob;if(!same())return;
+    if(nm){$('#fName').value=nm;$('#fName').dispatchEvent(new Event('input',{bubbles:true}));done.push('ناو');}else miss.push('ناو');
+    let note='';try{note=await aiNote(img,nm||$('#fName').value.trim());}catch(e){err=err||e;}
+    if(!same())return;
+    if(note){$('#fNote').value=note;$('#fNote').dispatchEvent(new Event('input',{bubbles:true}));done.push('تێبینی');}else miss.push('تێبینی');
+    const off=await offJob;if(!same())return;
+    if(off&&FI.data===img){FI.data=off;FI.src='off';FI.changed=true;paintImg();done.push('وێنەی فەرمی');}
+    else miss.push('وێنەی فەرمی');
+    let t=done.length?(done.join('، ')+' دانرا. سەیری بکە، پاشان پاشەکەوت بکە.'):'';
+    if(miss.includes('وێنەی فەرمی'))t+=' وێنەی فەرمی بۆ ئەم بارکۆدە نەدۆزرایەوە، وێنەکەی خۆت دەمێنێتەوە.';
+    if(err&&(miss.includes('ناو')||miss.includes('تێبینی')))t+=' '+aiErrText(err);
+    toast(t.trim(),done.length?'':'error');
+  }finally{btn.disabled=false;btn.classList.remove('work');btn.querySelector('span').textContent='ناو، تێبینی و وێنەی فەرمی';}
+});
 $('#fAiName').addEventListener('click',async()=>{
   const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
   btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';

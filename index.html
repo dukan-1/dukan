@@ -701,6 +701,14 @@ button.prow:hover{background:var(--sunk)}
 #pstCv{width:100%;height:auto;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#0f2041}
 .pst-th{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #pstSheet{z-index:46}
+#styList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:52vh;overflow:auto;margin:0;padding:0;list-style:none}
+#styList li{position:relative;border-radius:12px;overflow:hidden;background:var(--bg);border:2px solid transparent}
+#styList li.on{border-color:var(--retail)}
+#styList li.bad{opacity:.55}
+#styList img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#styList .old{position:absolute;top:6px;left:6px;width:30%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#styList label{display:flex;gap:6px;align-items:center;padding:6px 8px;font-size:12.5px;line-height:1.35}
+#styList input{width:20px;height:20px;flex:none}
 #pbPrev{width:150px;height:auto;border-radius:10px;align-self:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #pstSheet .sheet-card{max-width:560px}
 .fbeau{margin-top:10px;padding:12px;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px}
@@ -1212,6 +1220,7 @@ window.FIREBASE_CONFIG = {
           <button type="button" id="mdScan" class="btn primary mdscan"><svg><use href="#i-cam"/></svg>سکانی بارکۆد</button>
           <button type="button" id="aiAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>نووسینی تێبینی بۆ هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
           <button type="button" id="rnAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>گۆڕینی ناوی هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
+          <button type="button" id="styAll" class="ainote aiall" data-owner>✨ <span>دیزاینی نوێ بۆ هەموو وێنەکان</span></button>
           <button type="button" id="pbAll" class="ainote aiall" data-owner>🖼 <span>پۆستەر بۆ هەموو کاڵاکان</span></button>
           <p class="hint" style="margin:0">بارکۆدی کاڵاکە سکان بکە، ڕاستەوخۆ داوای وێنە و تێبینی دەکات. کە پاشەکەوتت کرد لە ماڵپەڕەکەش دەردەکەون. کاڵای بێ بارکۆد لە خوارەوە بە ناو بدۆزەوە.</p>
           <div class="psearch"><label for="mdQ" class="sr">گەڕان بە ناو یان بارکۆد</label><input id="mdQ" class="inp" type="search" placeholder="ناو یان بارکۆد بنووسە" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
@@ -1598,6 +1607,20 @@ window.FIREBASE_CONFIG = {
       <p id="pbMsg" class="banner" style="margin:0" hidden></p>
       <canvas id="pbPrev" width="270" height="338" hidden></canvas>
       <div class="tools"><button type="button" id="pbGo" class="btn primary">دەست پێ بکە</button><button type="button" id="pbStop" class="btn ghost" hidden>ڕاگرتن</button></div>
+    </div>
+  </div>
+  <div id="stySheet" class="sheet" hidden>
+    <div class="sheet-bg" data-styclose></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="styTitle">
+      <div class="sheet-head"><h2 id="styTitle">دیزاینی نوێ بۆ هەموو وێنەکان</h2><button type="button" class="x" data-styclose aria-label="داخستن">×</button></div>
+      <p class="hint" style="margin:0">باکگراوندی هەر وێنەیەک لادەبرێت و کاڵاکە دەخرێتە ناو دیزاینی «دابەشبوو»: لایەکی ڕەنگاوڕەنگ بە ڕەنگی کاڵاکە، ناوی براند بە ستوونی، و ناوی کاڵا. پێش پاشەکەوتکردن هەموویان دەبینیت؛ ئەوانەی جوان دەرنەچوون نیشانەکەیان لابە. وێنەی کۆن هەڵدەگیرێت بۆ گەڕاندنەوە.</p>
+      <p id="styCount" style="margin:0;font-weight:700"></p>
+      <label class="chk"><input type="checkbox" id="styNew" checked> <span>تەنها ئەوانەی هێشتا دیزاینی نوێیان نییە</span></label>
+      <div id="styProg" hidden><div class="aibar"><i id="styBar"></i></div><p id="styStat" class="hint" style="margin:6px 0 0"></p></div>
+      <p id="styMsg" class="banner" style="margin:0" hidden></p>
+      <div class="rn-head" id="styHead" hidden><label class="chk"><input type="checkbox" id="styAllOn" checked> هەمووی</label><span class="hint" id="stySel"></span></div>
+      <ul id="styList"></ul>
+      <div class="tools"><button type="button" id="styGo" class="btn ghost">دروستکردن</button><button type="button" id="styStop" class="btn ghost" hidden>ڕاگرتن</button><button type="button" id="stySave" class="btn primary" hidden>پاشەکەوتکردن</button><button type="button" id="styUndo" class="btn ghost" hidden>گەڕاندنەوەی وێنە کۆنەکان</button></div>
     </div>
   </div>
   <div id="mediaSheet" class="sheet" hidden>
@@ -4216,6 +4239,7 @@ $('#pForm').addEventListener('submit',async e=>{
   const imgV=FI.changed?(FI.data?Date.now():0):((prev&&Number(prev.imgV))||0);
   if(imgV)data.imgV=imgV;
   if(imgV&&!FI.changed&&prev&&prev.imgS)data.imgS=prev.imgS;
+  if(imgV&&!FI.changed&&prev&&prev.imgSt)data.imgSt=prev.imgSt;
   busy($('#fSave'),true,'پاشەکەوت دەکرێت…');
   try{
     const b=writeBatch(db);
@@ -5839,6 +5863,184 @@ $('#pbStop').addEventListener('click',()=>{PB.stop=true;});
 function closePb(){if(PB.run){if(!confirm('دروستکردنی پۆستەرەکان ڕابگیرێت؟'))return;PB.stop=true;}$('#pbSheet').hidden=true;}
 $$('[data-pbclose]').forEach(b=>b.addEventListener('click',closePb));
 $('#pbSheet').addEventListener('keydown',e=>{if(e.key==='Escape')closePb();});
+
+/* ---------- a new design for every product photo: cut the item out, place it in the "split" layout (no price) ---------- */
+// Background removal for product photos on a plain background, with no library:
+// grow the background in from the image border through small colour steps, then keep the largest object.
+function segProduct(img,maxSide){
+  maxSide=maxSide||360;
+  const sc=Math.min(1,maxSide/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  const w=Math.max(8,Math.round((img.naturalWidth||img.width)*sc)),h=Math.max(8,Math.round((img.naturalHeight||img.height)*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  x.filter='blur(1px)';x.drawImage(img,0,0,w,h);x.filter='none';
+  const px=x.getImageData(0,0,w,h).data,N=w*h;
+  // border colour statistics: the background must look like some part of the border
+  const bord=[];for(let i=0;i<w;i++){bord.push(i,(h-1)*w+i);}for(let j=0;j<h;j++){bord.push(j*w,j*w+w-1);}
+  const dist=(a,b)=>{const dr=px[a*4]-px[b*4],dg=px[a*4+1]-px[b*4+1],db=px[a*4+2]-px[b*4+2];return Math.sqrt(dr*dr*0.3+dg*dg*0.59+db*db*0.11)*1.7;};
+  const bg=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+  const seed=new Int32Array(N);
+  for(const p of bord){if(!bg[p]){bg[p]=1;seed[p]=p;q[qt++]=p;}}
+  const STEP=9,FAR=70;
+  while(qh<qt){const p=q[qh++],px0=p%w,py0=(p-px0)/w;
+    for(const n of [px0>0?p-1:-1,px0<w-1?p+1:-1,py0>0?p-w:-1,py0<h-1?p+w:-1]){
+      if(n<0||bg[n])continue;
+      if(dist(n,p)<STEP&&dist(n,seed[p])<FAR){bg[n]=1;seed[n]=seed[p];q[qt++]=n;}
+    }}
+  // foreground = not background; keep the largest connected piece
+  const lab=new Int32Array(N);let best=0,bestN=0,cur=0;
+  for(let i=0;i<N;i++){if(bg[i]||lab[i])continue;cur++;let n=0;qh=qt=0;q[qt++]=i;lab[i]=cur;
+    while(qh<qt){const p=q[qh++];n++;const a=p%w;for(const m of [a>0?p-1:-1,a<w-1?p+1:-1,p>=w?p-w:-1,p<N-w?p+w:-1]){if(m>=0&&!bg[m]&&!lab[m]){lab[m]=cur;q[qt++]=m;}}}
+    if(n>bestN){bestN=n;best=cur;}}
+  // fill notches: a pixel inside both its row's and its column's span of the object belongs to it
+  const rs=new Int32Array(h).fill(w),re=new Int32Array(h).fill(-1),cs=new Int32Array(w).fill(h),ce=new Int32Array(w).fill(-1);
+  for(let i=0;i<N;i++)if(lab[i]===best){const a=i%w,b=(i-a)/w;if(a<rs[b])rs[b]=a;if(a>re[b])re[b]=a;if(b<cs[a])cs[a]=b;if(b>ce[a])ce[a]=b;}
+  let added=0;for(let i=0;i<N;i++)if(lab[i]!==best){const a=i%w,b=(i-a)/w;if(a>rs[b]&&a<re[b]&&b>cs[a]&&b<ce[a]){lab[i]=best;added++;}}
+  bestN+=added;
+  const m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');const md=mx.createImageData(w,h);
+  let x0=w,y0=h,x1=0,y1=0;
+  for(let i=0;i<N;i++){const on=lab[i]===best;md.data[i*4+3]=on?255:0;if(on){const a=i%w,b=(i-a)/w;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b;}}
+  mx.putImageData(md,0,0);
+  const share=bestN/N,touch=(x0<=1)+(y0<=1)+(x1>=w-2)+(y1>=h-2);
+  const ok=share>0.04&&share<0.9&&touch<=1;
+  // full-size cut-out with a soft edge
+  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,out=document.createElement('canvas');out.width=W;out.height=H;const ox=out.getContext('2d');
+  ox.filter='blur('+Math.max(1,1.2/sc)+'px)';ox.drawImage(m,0,0,W,H);ox.filter='none';
+  ox.globalCompositeOperation='source-in';ox.drawImage(img,0,0,W,H);ox.globalCompositeOperation='source-over';
+  return {ok,share,canvas:out,box:[x0/sc,y0/sc,(x1+1)/sc,(y1+1)/sc]};
+}
+
+function styColor(cv){
+  const s=64,c=document.createElement('canvas');c.width=s;c.height=s;const x=c.getContext('2d');x.drawImage(cv,0,0,s,s);const d=x.getImageData(0,0,s,s).data;
+  const bins=new Array(12).fill(0).map(()=>[0,0,0,0]);
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));
+    if(sat<0.35||l<0.15||l>0.85)continue;let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;const k=Math.floor(h/30)%12,w=sat;
+    bins[k][0]+=r*w;bins[k][1]+=g*w;bins[k][2]+=b*w;bins[k][3]+=w;}
+  let best=bins[0];for(const b of bins)if(b[3]>best[3])best=b;
+  if(best[3]<20)return '#0F2440';
+  let r=best[0]/best[3],g=best[1]/best[3],b=best[2]/best[3];
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let l=(mx+mn)/2,sat=mx===mn?0:(mx-mn)/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;
+  sat=Math.min(0.72,Math.max(0.4,sat));l=0.33;
+  return 'hsl('+Math.round(h)+','+Math.round(sat*100)+'%,'+Math.round(l*100)+'%)';
+}
+function styBrand(p){const sp=pstSplitName(p.name);const m=(sp.en||p.name||'').match(/[A-Za-z][A-Za-z0-9&'.-]*(?:\s+[A-Za-z][A-Za-z0-9&'.-]*)?/);return m?m[0].toUpperCase().slice(0,16):'';}
+function styDraw(cut,box,p){
+  const S=900,cv=document.createElement('canvas');cv.width=S;cv.height=S;const x=cv.getContext('2d');
+  const col=styColor(cut),PW=Math.round(S*0.4);
+  x.fillStyle='#ffffff';x.fillRect(0,0,S,S);x.fillStyle=col;x.fillRect(0,0,PW,S);
+  const brand=styBrand(p);
+  if(brand){x.save();x.translate(PW*0.5,S/2);x.rotate(-Math.PI/2);x.fillStyle='rgba(255,255,255,.22)';x.textAlign='center';x.textBaseline='middle';
+    let z=Math.round(PW*0.42);x.font='900 '+z+'px Arial Black, Arial, sans-serif';while(x.measureText(brand).width>S*0.94&&z>40){z-=4;x.font='900 '+z+'px Arial Black, Arial, sans-serif';}
+    x.fillText(brand,0,0);x.restore();}
+  // the item, as large as fits, a little left of centre, with a soft shadow
+  const bw=box[2]-box[0],bh=box[3]-box[1],sc=Math.min(S*0.68/bh,S*0.52/bw),w=bw*sc,h=bh*sc,cx=S*0.4,cy=S*0.53,dx=cx-w/2,dy=cy-h/2;
+  x.save();x.shadowColor='rgba(0,0,0,.30)';x.shadowBlur=36;x.shadowOffsetX=14;x.shadowOffsetY=20;
+  x.drawImage(cut,box[0],box[1],bw,bh,dx,dy,w,h);x.restore();
+  // name on the right
+  const sp=pstSplitName(p.name),title=sp.ku||p.name||'',keys=String(p.note||'').split('\n').map(t=>t.trim()).filter(t=>/^✦/.test(t)).map(t=>t.replace(/^✦\s*/,''));
+  const sub=(sp.ku&&sp.en)?sp.en:(keys[0]||'');
+  x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';x.fillStyle=col;
+  const maxW=S*0.36;let z=52,lines;
+  const wrap=t=>{x.font='700 '+z+'px PstHead, Tahoma, sans-serif';return pstWrap(x,t,maxW);};
+  lines=wrap(title);while((lines.length>3||lines.some(l=>x.measureText(l).width>maxW))&&z>28){z-=3;lines=wrap(title);}
+  lines.slice(0,3).forEach((l,i)=>x.fillText(l,S*0.95,S*0.15+i*z*1.25));
+  let y=S*0.15+(Math.min(3,lines.length)-1)*z*1.25+z*0.9;
+  if(sub){x.fillStyle='#6b7280';let sz=30;x.font=sz+'px PstText, PstHead, Tahoma, sans-serif';while(x.measureText(sub).width>maxW&&sz>18){sz-=2;x.font=sz+'px PstText, PstHead, Tahoma, sans-serif';}x.fillText(sub,S*0.95,y);}
+  return cv;
+}
+const STY={run:false,stop:false,items:new Map(),wl:null,noO:false};   // pid -> {d, ok, on, orig}
+function styTargets(){return Array.from(S.products.values()).filter(p=>p.imgV&&(!$('#styNew').checked||!p.imgSt)&&!STY.items.has(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));}
+function styMsg(t,err,good){const m=$('#styMsg');m.textContent=t||'';m.hidden=!t;m.className='banner'+(err?' err':'')+(good?' good':'');}
+function styPaint(){
+  const todo=styTargets().length,all=Array.from(STY.items.values()),on=all.filter(x=>x.on).length,done=Array.from(S.products.values()).filter(p=>p.imgSt).length;
+  $('#styCount').textContent=todo?(fmt(todo)+' وێنە ماون بۆ دیزاینی نوێ'):(all.length?'هەموو وێنەکان ئامادەن؛ سەیریان بکە و پاشەکەوتیان بکە.':'هیچ وێنەیەک نەماوە.');
+  $('#styGo').hidden=STY.run||!todo;$('#styGo').textContent=all.length?'بەردەوامبوون':'دروستکردن';$('#styStop').hidden=!STY.run;
+  $('#styHead').hidden=!all.length;$('#stySel').textContent=fmt(on)+' لە '+fmt(all.length)+' هەڵبژێردراوە';$('#styAllOn').checked=all.length>0&&on===all.length;
+  const sv=$('#stySave');sv.hidden=!all.length;sv.disabled=!on||STY.run;sv.textContent='پاشەکەوتکردنی '+fmt(on)+' وێنە';
+  $('#styUndo').hidden=STY.run||!done;
+}
+function styRow(p,it,orig){
+  const li=document.createElement('li');li.dataset.pid=p.id;li.className=(it.on?'on':'')+(it.ok?'':' bad');
+  li.innerHTML='<img alt="" src="'+it.d+'"><img class="old" alt="" src="'+esc(orig)+'"><label><input type="checkbox"'+(it.on?' checked':'')+'> <span>'+esc(p.name)+(it.ok?'':' · <b>باش دەرنەچوو</b>')+'</span></label>';
+  $('#styList').appendChild(li);
+}
+async function styJpeg(cv){for(const q of [0.86,0.78,0.7,0.6]){const d=cv.toDataURL('image/jpeg',q);if(d.length<190000)return d;}return null;}
+async function styRun(){
+  if(STY.run||S.role!=='owner')return;
+  const list=styTargets(),total=list.length;if(!total)return;
+  STY.run=true;STY.stop=false;styMsg('');styPaint();$('#styProg').hidden=false;
+  try{if(navigator.wakeLock)STY.wl=await navigator.wakeLock.request('screen');}catch(_){}
+  await pstFonts();
+  let n=0,bad=0;
+  for(const p0 of list){
+    if(STY.stop)break;
+    const p=S.products.get(p0.id);n++;$('#styStat').textContent=fmt(n)+' لە '+fmt(total)+' · ئێستا: '+(p?p.name:'');$('#styBar').style.width=Math.round(n*100/total)+'%';
+    if(!p||!p.imgV)continue;
+    let src=null;try{const sn=await getDoc(doc(db,'pimg',p.id));src=sn.exists()?(sn.data().d||sn.data().u||null):null;}catch(_){}
+    const im=src?await pbImg(src):null;if(!im){bad++;continue;}
+    let r;try{r=segProduct(im);}catch(_){bad++;continue;}
+    const d=await styJpeg(styDraw(r.canvas,r.box,p));if(!d){bad++;continue;}
+    const it={d,ok:r.ok,on:r.ok,orig:src};STY.items.set(p.id,it);styRow(p,it,src);styPaint();
+    await sleep(10);
+  }
+  try{if(STY.wl)await STY.wl.release();}catch(_){}
+  STY.wl=null;STY.run=false;
+  const all=Array.from(STY.items.values()),weak=all.filter(x=>!x.ok).length;
+  const sum=fmt(all.length)+' وێنە ئامادەیە'+(weak?'؛ '+fmt(weak)+' ـیان باش دەرنەچوون و نیشانە نەکراون':'')+(bad?'؛ '+fmt(bad)+' وێنە نەکرانەوە':'')+'. سەیریان بکە و «پاشەکەوتکردن» دابگرە.';
+  styMsg(STY.stop?'ڕاگیرا. '+sum:sum,false,!STY.stop);STY.stop=false;styPaint();
+}
+async function styWrite(pairs,mark){   // pairs: [[id, {d, o}]]; mark: 'split' or '' (back to the old photo)
+  let sent=0;const now=Date.now();
+  for(let i=0;i<pairs.length;i+=10){
+    const part=pairs.slice(i,i+10);
+    const go=async(withO)=>{const b=writeBatch(db),ch={};
+      part.forEach(([id,x],k)=>{const v=now+i+k,cur=S.products.get(id)||{},pg={d:x.d,v:v};
+        if(cur.imgS)pg.s=cur.imgS;if(withO&&x.o)pg.o=x.o;
+        b.set(doc(db,'pimg',id),pg);
+        b.update(doc(db,'products',id),mark?{imgV:v,imgSt:mark}:{imgV:v,imgSt:deleteField()});
+        ch[id]=pubWanted(Object.assign({},cur,{imgV:v}))||deleteField();});
+      b.set(doc(db,'pub','cat'),{p:ch,upd:serverTimestamp()},{merge:true});
+      await commitSoft(b.commit());};
+    try{await go(!STY.noO);}catch(e){if(STY.noO||!/permission|PERMISSION/i.test(String(e&&(e.code||e.message))))throw e;STY.noO=true;await go(false);}
+    sent+=part.length;
+  }
+  return sent;
+}
+async function stySave(){
+  const pick=Array.from(STY.items.entries()).filter(([id,x])=>x.on&&S.products.has(id));if(!pick.length||STY.run)return;
+  const btn=$('#stySave');busy(btn,true,'پاشەکەوت دەکرێت…');
+  try{
+    const pairs=pick.map(([id,x])=>[id,{d:x.d,o:typeof x.orig==='string'&&x.orig.length<200000?x.orig:null}]);
+    const n=await styWrite(pairs,'split');
+    for(const [id] of pick)STY.items.delete(id);
+    Array.from($('#styList').children).forEach(li=>{if(!STY.items.has(li.dataset.pid))li.remove();});
+    toast(fmt(n)+' وێنەی نوێ دانران و لە ماڵپەڕەکەش نوێ بوونەوە.'+(STY.noO?' (وێنە کۆنەکان هەڵنەگیران، چونکە Firestore ڕێگەی نەدا.)':''));styMsg('');
+  }catch(e){toast('هەموو وێنەکان پاشەکەوت نەکران: '+errMsg(e),'error');}
+  finally{busy(btn,false);styPaint();}
+}
+async function styUndo(){
+  if(STY.run)return;const ids=Array.from(S.products.values()).filter(p=>p.imgSt).map(p=>p.id);if(!ids.length)return;
+  if(!confirm('وێنە کۆنەکانی '+fmt(ids.length)+' کاڵا بگەڕێنرێنەوە؟'))return;
+  const btn=$('#styUndo');busy(btn,true,'دەگەڕێنرێتەوە…');let back=0,miss=0;
+  try{
+    const pairs=[];
+    for(const id of ids){let o=null;try{const sn=await getDoc(doc(db,'pimg',id));o=sn.exists()?sn.data().o:null;}catch(_){}
+      if(o)pairs.push([id,{d:o,o:null}]);else miss++;}
+    if(pairs.length)back=await styWrite(pairs,'');
+    toast(fmt(back)+' وێنەی کۆن گەڕێنرانەوە'+(miss?'؛ '+fmt(miss)+' وێنەی کۆنیان هەڵنەگیرابوو':'')+'.');
+  }catch(e){toast(errMsg(e),'error');}
+  finally{busy(btn,false);styPaint();}
+}
+$('#styList').addEventListener('change',e=>{const li=e.target.closest('li');if(!li)return;const x=STY.items.get(li.dataset.pid);if(!x)return;x.on=e.target.checked;li.classList.toggle('on',x.on);styPaint();});
+$('#styAllOn').addEventListener('change',e=>{const on=e.target.checked;for(const x of STY.items.values())x.on=on;Array.from($('#styList').children).forEach(li=>{li.classList.toggle('on',on);const c=li.querySelector('input');if(c)c.checked=on;});styPaint();});
+$('#styAll').addEventListener('click',()=>{if(S.role!=='owner')return;$('#stySheet').hidden=false;styPaint();});
+$('#styNew').addEventListener('change',styPaint);
+$('#styGo').addEventListener('click',styRun);
+$('#styStop').addEventListener('click',()=>{STY.stop=true;});
+$('#stySave').addEventListener('click',stySave);
+$('#styUndo').addEventListener('click',styUndo);
+function closeSty(){if(STY.run){if(!confirm('دروستکردنی دیزاینەکان ڕابگیرێت؟'))return;STY.stop=true;}$('#stySheet').hidden=true;}
+$$('[data-styclose]').forEach(b=>b.addEventListener('click',closeSty));
+$('#stySheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeSty();});
 $('#fAiName').addEventListener('click',async()=>{
   const btn=$('#fAiName'),id=S.editing;if(btn.disabled||!FI.data||FI.loading)return;
   btn.disabled=true;btn.classList.add('work');btn.querySelector('span').textContent='دەخوێنرێتەوە…';

@@ -500,6 +500,18 @@ button.stat .hint{display:block;margin-top:2px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools .inp{flex:1 1 200px}
 .plist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lrow{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.lrow .prow{border-top:0;flex:1;min-width:0}
+.lchk{flex:0 0 52px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;cursor:pointer}
+.lchk i{width:28px;height:28px;border-radius:8px;border:2px solid var(--line-strong,#b9c2bd);display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:17px;font-weight:800;transition:background .15s,border-color .15s}
+.lchk[aria-pressed="true"] i{background:var(--brand,#0b7a5e);border-color:var(--brand,#0b7a5e)}
+.lchk[aria-pressed="true"] i::after{content:"✓"}
+.lrow.on{background:var(--brand-soft,rgba(11,122,94,.07))}
+.low-all{display:flex;gap:8px;margin-inline-start:auto}
+.low-bar{justify-content:space-between}
+.low-bar .btn{flex:0 1 auto;min-width:150px}
+.low-count{font-weight:700;font-size:15px}
+body.pv-low main.wrap{padding-bottom:calc(var(--navh,0px) + 160px + env(safe-area-inset-bottom,0px))}
 .prow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) repeat(3,minmax(0,1fr)) 76px;gap:10px;align-items:center;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:start}
 #pBody .prow:first-child{border-top:0}
 button.prow:hover{background:var(--sunk)}
@@ -1259,7 +1271,9 @@ window.FIREBASE_CONFIG = {
             <div class="tools"><button type="button" id="offSave" class="btn primary">پاشەکەوتکردن</button><button type="button" id="offCancel" class="btn ghost">هەڵوەشاندنەوە</button></div>
           </div>
         </div>
-        <div id="lowTools" class="banner" hidden><span>ئەم لیستە بۆ کۆمپانیا بنێرە بۆ ئەوەی بزانن چیت پێویستە.</span><button type="button" id="lowShare" class="btn primary sm">ناردنی لیست</button></div>
+        <div id="lowTools" class="banner" hidden><span>ئەوانەی دەتەوێت دانە دانە هەڵیانبژێرە ✓، پاشان «ناردن» دابگرە بۆ ئەوەی ببنە یەک لیست بۆ کۆمپانیا.</span>
+          <span class="low-all"><button type="button" id="lowAll" class="btn ghost sm">هەمووی هەڵبژێرە</button><button type="button" id="lowNone" class="btn ghost sm" hidden>هیچی</button></span></div>
+        <div id="lowBar" class="cm-bar low-bar" hidden><span id="lowCount" class="low-count"></span><button type="button" id="lowShare" class="btn primary">ناردنی لیست</button></div>
         <div id="pvExcel" class="sec" hidden>
           <div class="xbtns">
             <button type="button" id="pImport" class="btn primary">هاوردەکردن لە Excel</button>
@@ -3385,8 +3399,26 @@ $('#pKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
 $('#pSort').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.priceSort=b.dataset.s;renderProducts();});
 $('#dKinds').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.dupBy=b.dataset.d;renderProducts();});
 $('#dPriceKinds').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;S.dupPrice=b.dataset.dk;renderProducts();});
+/* ---------- low stock: pick items one by one, then send them as one list ---------- */
+const LOWSEL=new Set((()=>{try{return JSON.parse(localStorage.getItem('lowSel')||'[]');}catch(_){return [];}})());
+function lowSave(){try{localStorage.setItem('lowSel',JSON.stringify([...LOWSEL]));}catch(_){}}
+function lowList(){return Array.from(S.products.values()).filter(isLow).sort((a,b)=>(a.stock||0)-(b.stock||0));}
+// Items that are no longer low (stock came in) or were deleted leave the selection.
+function lowPrune(list){const ids=new Set(list.map(p=>p.id));let ch=false;for(const id of [...LOWSEL])if(!ids.has(id)){LOWSEL.delete(id);ch=true;}if(ch)lowSave();}
+function lowPaint(){
+  const n=LOWSEL.size,tot=S.prodLoaded?lowList().length:0;
+  $('#lowCount').innerHTML=n?('<span class="num">'+fmt(n)+'</span> کاڵا هەڵبژێردراوە'):'هیچ کاڵایەک هەڵنەبژێردراوە';
+  $('#lowShare').textContent=n?('ناردنی '+fmt(n)+' کاڵا'):('ناردنی هەموو ('+fmt(tot)+')');
+  $('#lowShare').disabled=!n&&!tot;
+  $('#lowNone').hidden=!n;$('#lowAll').hidden=!tot||n>=tot;
+}
+$('#pBody').addEventListener('click',e=>{const b=e.target.closest('[data-lsel]');if(!b||S.pview!=='low')return;e.stopPropagation();
+  const id=b.dataset.lsel,on=!LOWSEL.has(id);if(on)LOWSEL.add(id);else LOWSEL.delete(id);lowSave();
+  b.setAttribute('aria-pressed',on);b.parentElement.classList.toggle('on',on);lowPaint();},true);
+$('#lowAll').addEventListener('click',()=>{lowList().forEach(p=>LOWSEL.add(p.id));lowSave();renderProducts();});
+$('#lowNone').addEventListener('click',()=>{LOWSEL.clear();lowSave();renderProducts();});
 $('#lowShare').addEventListener('click',async()=>{
-  const list=Array.from(S.products.values()).filter(isLow).sort((a,b)=>(a.stock||0)-(b.stock||0));
+  const all=lowList(),list=LOWSEL.size?all.filter(p=>LOWSEL.has(p.id)):all;
   if(!list.length){toast('هیچ کاڵایەک کەم نەماوە.');return;}
   const d=new Date();
   const text='لیستی کاڵای کەم ماوە'+(S.shopName?' · '+S.shopName:'')+' · '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+'\n\n'+
@@ -3942,14 +3974,14 @@ function renderProducts(){
     vn.textContent=vc.flagged?(fmt(vc.flagged)+' کاڵا پێویستی بە پشکنینە'):'هیچ هەڵەیەکی دیار نییە';}
   {const np=all.filter(p=>p.web!==false&&!p.imgV).length,pn=$('#pPhotoNote');pn.className='mnote'+(np?' warn':'');
     pn.textContent=all.length?(np?(fmt(np)+' کاڵا بێ وێنە'):'هەموو کاڵاکان وێنەیان هەیە'):'وێنە بۆ ماڵپەڕی دوکان';}
-  $('#pHome').hidden=v!=='home';$('#pView').hidden=v==='home';
+  $('#pHome').hidden=v!=='home';$('#pView').hidden=v==='home';if(v==='home'){$('#lowBar').hidden=true;document.body.classList.remove('pv-low');}
   if(v==='home'){
     const tiles=$$('#pTiles .mtile').filter(t=>!t.hidden);tiles.forEach(t=>t.classList.remove('span2'));
     if(tiles.length%2)tiles[tiles.length-1].classList.add('span2');
     return;
   }
   $('#pvTitle').textContent=PV_TITLES[v]||'';
-  $('#pvSearch').hidden=v!=='search';$('#pvPrice').hidden=v!=='price';$('#pvDup').hidden=v!=='dup';$('#lowTools').hidden=v!=='low';$('#pvMedia').hidden=v!=='media';$('#photoHint').hidden=v!=='photo';$('#offBox').hidden=v!=='photo';if(v==='photo')paintOff();$('#proBox').hidden=!(v==='photo'||v==='media')||S.role!=='owner';if(!$('#proBox').hidden)paintPro();$('#pvExcel').hidden=v!=='excel';$('#plist').hidden=v==='excel';
+  $('#pvSearch').hidden=v!=='search';$('#pvPrice').hidden=v!=='price';$('#pvDup').hidden=v!=='dup';$('#lowTools').hidden=v!=='low';$('#lowBar').hidden=v!=='low';document.body.classList.toggle('pv-low',v==='low');if(v==='low')lowPaint();$('#pvMedia').hidden=v!=='media';$('#photoHint').hidden=v!=='photo';$('#offBox').hidden=v!=='photo';if(v==='photo')paintOff();$('#proBox').hidden=!(v==='photo'||v==='media')||S.role!=='owner';if(!$('#proBox').hidden)paintPro();$('#pvExcel').hidden=v!=='excel';$('#plist').hidden=v==='excel';
   $('#pKindCost').hidden=!seeCost;if(!seeCost&&S.priceKind==='cost')S.priceKind='any';
   $('#dKindCost').hidden=!seeCost;if(!seeCost&&S.dupPrice==='cost')S.dupPrice='retail';
   setPressed('#pKinds','data-k',S.priceKind);setPressed('#pSort','data-s',S.priceSort);
@@ -4003,6 +4035,7 @@ function renderProducts(){
   if(!all.length){if(!owner&&!S.perm.add){body.innerHTML='<div class="empty"><b>هێشتا هیچ کاڵایەک تۆمار نەکراوە</b></div>';return;}
     body.innerHTML='<div class="empty"><b>هێشتا هیچ کاڵایەک تۆمار نەکراوە</b>یەکەم کاڵا زیاد بکە'+(owner?'، یان لیستەکەت لە Excel هاوردە بکە':'')+'.<br><button type="button" class="btn primary" id="emptyAdd">+ کاڵای نوێ</button></div>';$('#emptyAdd').onclick=()=>openSheet(null,{},false);return;}
   if(!list.length){body.innerHTML='<div class="empty">'+(v==='photo'?'<b>هەموو کاڵاکان وێنەیان هەیە</b>ماڵپەڕەکەت تەواوە.':v==='low'?'<b>هیچ کاڵایەک کەم نەماوە</b>هەموو کاڵاکان بڕی پێویستیان هەیە.':(v==='price'?'هیچ کاڵایەک بەم نرخە نییە.':'هیچ کاڵایەک بەم گەڕانە نەدۆزرایەوە.'))+'</div>';return;}
+  if(v==='low'){lowPrune(list);body.innerHTML=list.slice(0,400).map(p=>{const on=LOWSEL.has(p.id);return '<div class="lrow'+(on?' on':'')+'"><button type="button" class="lchk" data-lsel="'+esc(p.id)+'" aria-pressed="'+on+'" aria-label="هەڵبژاردن"><i></i></button>'+rowHtml(p,null,'')+'</div>';}).join('');lowPaint();return;}
   body.innerHTML=list.slice(0,400).map(p=>rowHtml(p,hits.get(p.id),sortk)).join('')+(list.length>400?'<div class="more">'+fmt(list.length-400)+' کاڵای تر هەیە. بۆ دۆزینەوەیان گەڕان بەکاربهێنە.</div>':'');
 }
 

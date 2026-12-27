@@ -1640,6 +1640,11 @@ window.FIREBASE_CONFIG = {
       <div class="rn-head" id="styHead" hidden><label class="chk"><input type="checkbox" id="styAllOn" checked> هەمووی</label><span class="hint" id="stySel"></span></div>
       <ul id="styList"></ul>
       <div class="tools"><button type="button" id="styGo" class="btn ghost">دروستکردن</button><button type="button" id="styStop" class="btn ghost" hidden>ڕاگرتن</button><button type="button" id="stySave" class="btn primary" hidden>پاشەکەوتکردن</button><button type="button" id="styUndo" class="btn ghost" hidden>گەڕاندنەوەی وێنە کۆنەکان</button></div>
+      <div id="styBackBox" class="sec" style="gap:8px;border-top:1px solid var(--line);padding-top:12px" hidden>
+        <b>گەڕانەوە لە دیزاینی دابەشبوو</b>
+        <p class="hint" style="margin:0" id="styBackHint"></p>
+        <div class="tools"><button type="button" id="styBackPro" class="btn ghost">↩ وێنەی سەکۆ</button><button type="button" id="styBackOwn" class="btn primary">↩ وێنە ئەسڵییەکانی خۆم</button></div>
+      </div>
     </div>
   </div>
   <div id="mediaSheet" class="sheet" hidden>
@@ -5180,7 +5185,7 @@ async function proWrite(items,folder,mark){
     const b=writeBatch(db),ch={};
     data.forEach(([id,d],k)=>{const v=now+i+k,m=mark(id);
       b.set(doc(db,'pimg',id),m?{d:d,v:v,s:m}:{d:d,v:v});
-      b.update(doc(db,'products',id),m?{imgV:v,imgS:m}:{imgV:v,imgS:deleteField()});
+      b.update(doc(db,'products',id),m?{imgV:v,imgS:m,imgSt:deleteField()}:{imgV:v,imgS:deleteField(),imgSt:deleteField()});
       const p=Object.assign({},S.products.get(id),{imgV:v});ch[id]=pubWanted(p)||deleteField();});
     b.set(doc(db,'pub','cat'),{p:ch,upd:serverTimestamp()},{merge:true});
     if(await commitSoft(b.commit())==='pending')pending=true;
@@ -6003,7 +6008,8 @@ function styPaint(){
   $('#styGo').hidden=STY.run||!todo;$('#styGo').textContent=all.length?'بەردەوامبوون':'دروستکردن';$('#styStop').hidden=!STY.run;
   $('#styHead').hidden=!all.length;$('#stySel').textContent=fmt(on)+' لە '+fmt(all.length)+' هەڵبژێردراوە';$('#styAllOn').checked=all.length>0&&on===all.length;
   const sv=$('#stySave');sv.hidden=!all.length;sv.disabled=!on||STY.run;sv.textContent='پاشەکەوتکردنی '+fmt(on)+' وێنە';
-  $('#styUndo').hidden=STY.run||!done;
+  $('#styUndo').hidden=true;
+  $('#styBackBox').hidden=STY.run||!done;$('#styBackHint').textContent=fmt(done)+' کاڵا دیزاینی دابەشبوویان هەیە. «وێنەی سەکۆ» دەیانگەڕێنێتەوە بۆ وێنەکەی سەر سەکۆکە، «وێنە ئەسڵییەکانی خۆم» بۆ ئەو وێنەیەی خۆت گرتبووت.';
 }
 function styRow(p,it,orig){
   const li=document.createElement('li');li.dataset.pid=p.id;li.className=(it.on?'on':'')+(it.ok?'':' bad');
@@ -6085,6 +6091,33 @@ $('#styGo').addEventListener('click',styRun);
 $('#styStop').addEventListener('click',()=>{STY.stop=true;});
 $('#stySave').addEventListener('click',stySave);
 $('#styUndo').addEventListener('click',styUndo);
+// Back from the split design: 'pro' = the podium photo, 'own' = the owner's own photo.
+// Both are kept in the repo (pro/new, pro/old) for the items in pro/list.json; the rest use the photo kept in pimg.o.
+async function styBack(kind){
+  if(STY.run||PRO.saving||S.role!=='owner')return;
+  const ids=Array.from(S.products.values()).filter(p=>p.imgSt).map(p=>p.id);if(!ids.length)return;
+  if(!confirm((kind==='own'?'وێنە ئەسڵییەکانی خۆت':'وێنەکانی سەر سەکۆ')+' بۆ '+fmt(ids.length)+' کاڵا بگەڕێنرێنەوە؟'))return;
+  const btn=$(kind==='own'?'#styBackOwn':'#styBackPro');busy(btn,true,'دەگەڕێنرێتەوە…');PRO.saving=true;
+  let back=0,miss=0;
+  try{
+    let list=[];try{const r=await fetch(PRO.base+'list.json',{cache:'no-store'});if(r.ok){const j=await r.json();list=Array.isArray(j.items)?j.items:[];}}catch(_){}
+    const inRepo=new Map(list.map(it=>[it.id,it]));
+    const repo=[],pairs=[],own=[];
+    for(const id of ids){
+      const it=inRepo.get(id);
+      if(it&&(kind==='own'||it.ok!==false)){repo.push(id);continue;}
+      let o=null;try{const sn=await getDoc(doc(db,'pimg',id));o=sn.exists()?sn.data().o:null;}catch(_){}
+      if(o)pairs.push([id,{d:o,o:null}]);else if(it)own.push(id);else miss++;
+    }
+    if(own.length){const r=await proWrite(own,'old',()=>'');back+=r.sent;}
+    if(repo.length){const r=await proWrite(repo,kind==='own'?'old':'new',kind==='own'?()=>'':id=>{const it=inRepo.get(id);return it&&it.src==='off'?'pro-off':'pro';});back+=r.sent;}
+    if(pairs.length)back+=await styWrite(pairs,'');
+    toast(fmt(back)+' وێنە گەڕێنرانەوە و لە ماڵپەڕەکەش نوێ بوونەوە'+(miss?'؛ '+fmt(miss)+' کاڵا وێنەی کۆنیان هەڵنەگیرابوو':'')+'.');
+  }catch(e){toast((back?fmt(back)+' وێنە گەڕێنرانەوە، ئەوانی تر نا. ':'')+errMsg(e),'error');}
+  finally{PRO.saving=false;busy(btn,false);styPaint();}
+}
+$('#styBackPro').addEventListener('click',()=>styBack('pro'));
+$('#styBackOwn').addEventListener('click',()=>styBack('own'));
 function closeSty(){if(STY.run){if(!confirm('دروستکردنی دیزاینەکان ڕابگیرێت؟'))return;STY.stop=true;}$('#stySheet').hidden=true;}
 $$('[data-styclose]').forEach(b=>b.addEventListener('click',closeSty));
 $('#stySheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeSty();});

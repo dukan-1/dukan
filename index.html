@@ -1563,7 +1563,7 @@ window.FIREBASE_CONFIG = {
       <p class="hint" style="margin:0">بۆ هەر کاڵایەک کە وێنەی هەیە، لە وێنەکەوە تێبینییەک دەنووسرێت: لە سەرەوە ٢ تا ٣ دێڕی کورت بە گرینگترین شتەکان (✦)، لە خوارەوەشیان زانیاری تەواو: ناو، جۆر، بۆ چی باشە، تایبەتمەندییەکان، بۆ کێ باشە، بەکارهێنان، چەندی تێدایە و ئاگاداری. ڕاستەوخۆ پاشەکەوت دەکرێت و لە ماڵپەڕ دەردەکەوێت. کاڵای بێ وێنە تێبینی بۆ نانووسرێت.</p>
       <p id="aiCount" style="margin:0;font-weight:700"></p>
       <label class="chk"><input type="checkbox" id="aiRedo"> <span id="aiRedoTxt">تێبینییە کۆنەکانیش بە شێوەی نوێ بنووسەوە</span></label>
-      <p class="hint" style="margin:0">هەر کاڵایەک چەند چرکەیەک دەخایەنێت؛ با ئەم پەڕەیە کراوە بێت. ئەگەر ڕاوەستا، دواتر دووبارە «دەست پێ بکە» دابگرە، لەو شوێنەوە بەردەوام دەبێت.</p>
+      <p class="hint" style="margin:0">هەر جارێک ٤ کاڵا پێکەوە دەنووسرێن، بۆیە خێرایە؛ با ئەم پەڕەیە کراوە بێت. ئەگەر ڕاوەستا، دواتر دووبارە «دەست پێ بکە» دابگرە، لەو شوێنەوە بەردەوام دەبێت.</p>
       <div id="aiProg" hidden><div class="aibar"><i id="aiBar"></i></div><p id="aiStat" class="hint" style="margin:6px 0 0"></p></div>
       <p id="aiMsg" class="banner" style="margin:0" hidden></p>
       <ul id="aiLog"></ul>
@@ -5560,6 +5560,39 @@ function closeAiAll(){
   if(AIB.run){if(!confirm('نووسینی تێبینییەکان ڕابگیرێت؟'))return;AIB.stop=true;}
   $('#aiSheet').hidden=true;
 }
+// Several products in one request. Returns an array of cleaned notes, '' when a photo shows nothing readable,
+// or null for an answer that could not be matched to its photo.
+const AI_GROUP=4;
+async function aiImgPart(img){
+  const m=/^data:([^;,]+);base64,(.*)$/.exec(img||'');if(m)return {mimeType:m[1],data:m[2]};
+  try{const r=await fetch(img);if(!r.ok)throw 0;const b=await r.blob();return {mimeType:b.type||'image/jpeg',data:await blob64(b)};}catch(_){return null;}
+}
+function aiPromptMany(names){
+  return aiPrompt('').replace(/\nThe shop calls this item:[\s\S]*$/,'')
+    .replace('Look at the photo and identify the product.','You get '+names.length+' photos, each of a different product. For each photo, identify its product.')
+    .replace('If the photo does not show a product, reply with just: -','If a photo does not show a product, its note is just: -')+
+    '\nReply with one block per photo, in the same order, each block starting with a line "### N" (N = the photo number), then that photo\'s note. Nothing else.\n'+
+    names.map((n,i)=>'Photo '+(i+1)+': the shop calls it «'+String(n||'').slice(0,80)+'»').join('\n');
+}
+async function aiNotes(items){   // items: [{img, name}]
+  const parts=await Promise.all(items.map(x=>aiImgPart(x.img)));
+  const live=items.map((x,i)=>parts[i]?i:-1).filter(i=>i>=0);
+  const out=items.map((x,i)=>parts[i]?null:undefined);   // undefined: the photo could not be read
+  if(!live.length)return out;
+  const content=[aiPromptMany(live.map(i=>items[i].name))];
+  live.forEach((i,k)=>{content.push('Photo '+(k+1)+':');content.push({type:'inlineData',inlineData:parts[i]});});
+  const {ai,M}=await aiLoad();let last=null,text=null;
+  for(let i=AI_AT;i<AI_MODELS.length;i++){
+    try{const model=M.getGenerativeModel(ai,{model:AI_MODELS[i],generationConfig:{temperature:0.2}});
+      text=aiText(await model.generateContent(content));AI_AT=i;break;}
+    catch(e){last=e;const t=String(e&&e.message||e);
+      if(/not.?found|404|not supported for|unsupported model|is not available|limit:\s*0\b/i.test(t)&&i<AI_MODELS.length-1)continue;throw e;}
+  }
+  if(text===null)throw last;
+  const blocks=String(text).split(/^\s*#{2,4}\s*(\d+)\s*$/m);   // ['', '1', note, '2', note, ...]
+  for(let j=1;j+1<blocks.length;j+=2){const k=Number(blocks[j])-1;if(k>=0&&k<live.length&&out[live[k]]===null)out[live[k]]=aiClean(blocks[j+1]);}
+  return out;
+}
 async function aiRun(){
   if(AIB.run||S.role!=='owner')return;
   const redo=$('#aiRedo').checked,list=aiTargets(redo),total=list.length;
@@ -5567,42 +5600,47 @@ async function aiRun(){
   AIB.run=true;AIB.stop=false;aiMsg('');$('#aiLog').textContent='';
   $('#aiGo').hidden=true;$('#aiStop').hidden=false;$('#aiRedo').disabled=true;
   try{if(navigator.wakeLock)AIB.wl=await navigator.wakeLock.request('screen');}catch(_){}
-  const gap=typeof window.__aiGap==='number'?window.__aiGap:4500;
+  // requests start at least this far apart (the free tier allows about 15 a minute); two can run at once
+  const gap=typeof window.__aiGap==='number'?window.__aiGap:4300;
   let n=0,ok=0,blank=0,bad=0,why=null,streak=0;
   aiProg(0,total,0);
-  for(const p0 of list){
-    if(AIB.stop)break;
-    const p=S.products.get(p0.id);
-    if(!p||!p.imgV||(redo?fullNote(p):hasNote(p))){n++;aiProg(n,total,ok);continue;}
-    $('#aiStat').textContent=fmt(n)+' لە '+fmt(total)+' · '+fmt(ok)+' تێبینی نووسرا · ئێستا: '+p.name;
-    let img=null;
-    try{const sn=await getDoc(doc(db,'pimg',p.id));img=sn.exists()?(sn.data().d||sn.data().u||null):null;}catch(_){}
-    let note=null,err=null;
-    if(!img)err={aiImg:true};
-    else for(let t=0;t<4&&!AIB.stop;t++){
-      try{note=await aiNote(img,p.name);err=null;break;}
-      catch(e){err=e;if(aiKind(e)!=='rate'||t===3)break;
-        $('#aiStat').textContent='داواکاری زۆر بوو، کەمێک چاوەڕێ دەکات…';await aiWait(t?45000:20000);}
+  const todo=list.filter(p0=>{const p=S.products.get(p0.id);return p&&p.imgV&&!(redo?fullNote(p):hasNote(p));});
+  n=total-todo.length;aiProg(n,total,ok);
+  const one=async group=>{   // one request for up to AI_GROUP products, then one write for their notes
+    const imgs=await Promise.all(group.map(async p=>{try{const sn=await getDoc(doc(db,'pimg',p.id));return sn.exists()?(sn.data().d||sn.data().u||null):null;}catch(_){return null;}}));
+    let res=null,err=null;
+    for(let t=0;t<4&&!AIB.stop&&!why;t++){
+      try{res=await aiNotes(group.map((p,i)=>({img:imgs[i],name:p.name})));err=null;break;}
+      catch(e){err=e;if(aiKind(e)!=='rate'||t===3)break;$('#aiStat').textContent='داواکاری زۆر بوو، کەمێک چاوەڕێ دەکات…';await aiWait(t?45000:20000);}
     }
-    if(AIB.stop&&note===null)break;
-    if(err){
-      const k=aiKind(err);
-      if(k==='other'&&++streak>=3){why=err;break;}   // the same failure again and again: stop instead of trying every item
-      if(k==='img'||k==='blank'||k==='other'){bad++;aiLogRow(p,aiErrText(err),'bad');AIB.done.add(p.id);}
-      else{why=err;break;}
-    }else if(!note){streak=0;blank++;aiLogRow(p,'نووسینی ڕوون لە وێنەکەدا نییە، تێبینی بۆ نەنووسرا.','');AIB.done.add(p.id);AIB.blank.add(p.id+':'+p.imgV);}
-    else{
-      try{
-        const cur=S.products.get(p.id)||p,b=writeBatch(db);
-        b.update(doc(db,'products',p.id),{note:note});
-        pubPut(b,p.id,Object.assign({},cur,{note:note}));
-        await commitSoft(b.commit());
-        ok++;streak=0;AIB.done.add(p.id);aiLogRow(p,note,'ok');
-      }catch(e){why=e;break;}
+    if(err){const k=aiKind(err);
+      if(k==='other'&&++streak<3){group.forEach(p=>{bad++;aiLogRow(p,aiErrText(err),'bad');AIB.done.add(p.id);});n+=group.length;aiProg(n,total,ok);return;}
+      why=why||err;return;}
+    if(!res)return;
+    const up={},b=writeBatch(db);
+    group.forEach((p,i)=>{const r=res[i];
+      if(r===undefined){bad++;aiLogRow(p,aiErrText({aiImg:true}),'bad');AIB.done.add(p.id);}
+      else if(r===null){/* not matched: left for the next run */}
+      else if(!r){blank++;aiLogRow(p,'نووسینی ڕوون لە وێنەکەدا نییە، تێبینی بۆ نەنووسرا.','');AIB.done.add(p.id);AIB.blank.add(p.id+':'+p.imgV);}
+      else{up[p.id]={note:r};b.update(doc(db,'products',p.id),{note:r});}});
+    const ids=Object.keys(up);
+    if(ids.length){
+      pubPutMany(b,up);
+      try{await commitSoft(b.commit());}catch(e){why=why||e;return;}
+      ids.forEach(id=>{ok++;AIB.done.add(id);aiLogRow(S.products.get(id)||{id,name:''},up[id].note,'ok');});streak=0;
     }
-    n++;aiProg(n,total,ok);
-    if(n<total&&!AIB.stop)await aiWait(gap);
+    n+=group.length;aiProg(n,total,ok);
+  };
+  const flying=new Set();
+  for(let i=0;i<todo.length&&!AIB.stop&&!why;i+=AI_GROUP){
+    while(flying.size>=2&&!AIB.stop)await Promise.race(flying);
+    if(AIB.stop||why)break;
+    const t0=Date.now(),group=todo.slice(i,i+AI_GROUP).map(p=>S.products.get(p.id)).filter(Boolean);
+    $('#aiStat').textContent=fmt(n)+' لە '+fmt(total)+' · '+fmt(ok)+' تێبینی نووسرا · ئێستا: '+group.map(p=>p.name).join('، ').slice(0,90);
+    const pr=one(group).catch(e=>{why=why||e;}).finally(()=>flying.delete(pr));flying.add(pr);
+    if(i+AI_GROUP<todo.length)await aiWait(Math.max(0,gap-(Date.now()-t0)));
   }
+  await Promise.all(flying);
   try{if(AIB.wl)await AIB.wl.release();}catch(_){}
   AIB.wl=null;AIB.run=false;
   $('#aiGo').hidden=false;$('#aiStop').hidden=true;$('#aiRedo').disabled=false;
@@ -5610,7 +5648,7 @@ async function aiRun(){
   if(why)aiMsg((aiKind(why)==='day'?'':'ڕاگیرا: ')+(aiErrText(why)||errMsg(why))+' '+sum,true);
   else if(AIB.stop)aiMsg('ڕاگیرا. '+sum+' کە دووبارە «دەست پێ بکە» دابگریت لەو شوێنەوە بەردەوام دەبێت.');
   else aiMsg('تەواو بوو: '+sum,false,true);
-  if(!why&&!AIB.stop)AIB.done.clear();   // a finished run starts fresh next time; a stopped one goes on from where it was
+  if(!why&&!AIB.stop)AIB.done.clear();
   AIB.stop=false;aiPaintCount();
   if(S.tab==='products')renderProducts();
 }

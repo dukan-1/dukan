@@ -5179,9 +5179,9 @@ function blobData(bl){return new Promise((ok,no)=>{const fr=new FileReader();fr.
 async function proWrite(items,folder,mark){
   let sent=0,pending=false;const now=Date.now();
   for(let i=0;i<items.length;i+=10){
-    const part=items.slice(i,i+10),data=[];
-    for(const id of part){const r=await fetch(PRO.base+folder+'/'+id+'.jpg',{cache:'no-store'});if(!r.ok)throw new Error('photo '+r.status);
-      const d=await blobData(await r.blob());if(!/^data:image\/(jpeg|png|webp);base64,/.test(d)||d.length>=200000)throw new Error('photo');data.push([id,d]);}
+    const part=items.slice(i,i+10);
+    const data=await Promise.all(part.map(async id=>{const r=await fetch(PRO.base+folder+'/'+id+'.jpg',{cache:'no-store'});if(!r.ok)throw new Error('photo '+r.status);
+      const d=await blobData(await r.blob());if(!/^data:image\/(jpeg|png|webp);base64,/.test(d)||d.length>=200000)throw new Error('photo');return [id,d];}));
     const b=writeBatch(db),ch={};
     data.forEach(([id,d],k)=>{const v=now+i+k,m=mark(id);
       b.set(doc(db,'pimg',id),m?{d:d,v:v,s:m}:{d:d,v:v});
@@ -6096,28 +6096,30 @@ $('#styUndo').addEventListener('click',styUndo);
 async function styBack(kind){
   if(STY.run||PRO.saving||S.role!=='owner')return;
   const ids=Array.from(S.products.values()).filter(p=>p.imgSt).map(p=>p.id);if(!ids.length)return;
-  if(!confirm((kind==='own'?'وێنە ئەسڵییەکانی خۆت':'وێنەکانی سەر سەکۆ')+' بۆ '+fmt(ids.length)+' کاڵا بگەڕێنرێنەوە؟'))return;
-  const btn=$(kind==='own'?'#styBackOwn':'#styBackPro');busy(btn,true,'دەگەڕێنرێتەوە…');PRO.saving=true;
+  const btn=$(kind==='own'?'#styBackOwn':'#styBackPro'),label=kind==='own'?'↩ وێنە ئەسڵییەکانی خۆم':'↩ وێنەی سەکۆ';
+  btn.dataset.armed='';btn.classList.remove('armed');btn.disabled=true;PRO.saving=true;$('#styBackPro').disabled=true;$('#styBackOwn').disabled=true;
+  const total=ids.length,step=t=>{btn.textContent=t;};step('ئامادە دەکرێت…');
   let back=0,miss=0;
   try{
     let list=[];try{const r=await fetch(PRO.base+'list.json',{cache:'no-store'});if(r.ok){const j=await r.json();list=Array.isArray(j.items)?j.items:[];}}catch(_){}
     const inRepo=new Map(list.map(it=>[it.id,it]));
-    const repo=[],pairs=[],own=[];
-    for(const id of ids){
-      const it=inRepo.get(id);
-      if(it&&(kind==='own'||it.ok!==false)){repo.push(id);continue;}
-      let o=null;try{const sn=await getDoc(doc(db,'pimg',id));o=sn.exists()?sn.data().o:null;}catch(_){}
-      if(o)pairs.push([id,{d:o,o:null}]);else if(it)own.push(id);else miss++;
+    const repo=[],pairs=[],own=[],rest=[];
+    for(const id of ids){const it=inRepo.get(id);if(it&&(kind==='own'||it.ok!==false))repo.push(id);else rest.push(id);}
+    for(let i=0;i<rest.length;i+=10){
+      const got=await Promise.all(rest.slice(i,i+10).map(async id=>{try{const sn=await getDoc(doc(db,'pimg',id));return [id,sn.exists()?sn.data().o:null];}catch(_){return [id,null];}}));
+      for(const [id,o] of got){if(o)pairs.push([id,{d:o,o:null}]);else if(inRepo.has(id))own.push(id);else miss++;}
     }
-    if(own.length){const r=await proWrite(own,'old',()=>'');back+=r.sent;}
-    if(repo.length){const r=await proWrite(repo,kind==='own'?'old':'new',kind==='own'?()=>'':id=>{const it=inRepo.get(id);return it&&it.src==='off'?'pro-off':'pro';});back+=r.sent;}
-    if(pairs.length)back+=await styWrite(pairs,'');
+    const show=()=>step('دەگەڕێنرێتەوە… '+fmt(back)+' لە '+fmt(total));show();
+    const mk=kind==='own'?()=>'':id=>{const it=inRepo.get(id);return it&&it.src==='off'?'pro-off':'pro';};
+    for(let i=0;i<own.length;i+=10){const r=await proWrite(own.slice(i,i+10),'old',()=>'');back+=r.sent;show();}
+    for(let i=0;i<repo.length;i+=10){const r=await proWrite(repo.slice(i,i+10),kind==='own'?'old':'new',mk);back+=r.sent;show();}
+    for(let i=0;i<pairs.length;i+=10){back+=await styWrite(pairs.slice(i,i+10),'');show();}
     toast(fmt(back)+' وێنە گەڕێنرانەوە و لە ماڵپەڕەکەش نوێ بوونەوە'+(miss?'؛ '+fmt(miss)+' کاڵا وێنەی کۆنیان هەڵنەگیرابوو':'')+'.');
   }catch(e){toast((back?fmt(back)+' وێنە گەڕێنرانەوە، ئەوانی تر نا. ':'')+errMsg(e),'error');}
-  finally{PRO.saving=false;busy(btn,false);styPaint();}
+  finally{PRO.saving=false;btn.textContent=label;btn.disabled=false;$('#styBackPro').disabled=false;$('#styBackOwn').disabled=false;styPaint();}
 }
-$('#styBackPro').addEventListener('click',()=>styBack('pro'));
-$('#styBackOwn').addEventListener('click',()=>styBack('own'));
+$('#styBackPro').addEventListener('click',e=>{if(!PRO.saving)arm(e.currentTarget,'دڵنیایت؟ دووبارە دابگرە',()=>styBack('pro'));});
+$('#styBackOwn').addEventListener('click',e=>{if(!PRO.saving)arm(e.currentTarget,'دڵنیایت؟ دووبارە دابگرە',()=>styBack('own'));});
 function closeSty(){if(STY.run){if(!confirm('دروستکردنی دیزاینەکان ڕابگیرێت؟'))return;STY.stop=true;}$('#stySheet').hidden=true;}
 $$('[data-styclose]').forEach(b=>b.addEventListener('click',closeSty));
 $('#stySheet').addEventListener('keydown',e=>{if(e.key==='Escape')closeSty();});

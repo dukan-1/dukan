@@ -1236,7 +1236,7 @@ window.FIREBASE_CONFIG = {
           <button type="button" id="mdScan" class="btn primary mdscan"><svg><use href="#i-cam"/></svg>سکانی بارکۆد</button>
           <button type="button" id="aiAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>نووسینی تێبینی بۆ هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
           <button type="button" id="rnAll" class="ainote aiall" data-owner><svg><use href="#i-spark"/></svg><span>گۆڕینی ناوی هەموو کاڵاکان لە وێنەکانیانەوە</span></button>
-          <button type="button" id="styAll" class="ainote aiall" data-owner>✨ <span>دیزاینی نوێ بۆ هەموو وێنەکان</span></button>
+          <button type="button" id="styAll" class="ainote aiall" data-owner>✨ <span>دیزاینی شین بۆ هەموو وێنەکان</span></button>
           <button type="button" id="pbAll" class="ainote aiall" data-owner>🖼 <span>پۆستەر بۆ هەموو کاڵاکان</span></button>
           <p class="hint" style="margin:0">بارکۆدی کاڵاکە سکان بکە، ڕاستەوخۆ داوای وێنە و تێبینی دەکات. کە پاشەکەوتت کرد لە ماڵپەڕەکەش دەردەکەون. کاڵای بێ بارکۆد لە خوارەوە بە ناو بدۆزەوە.</p>
           <div class="psearch"><label for="mdQ" class="sr">گەڕان بە ناو یان بارکۆد</label><input id="mdQ" class="inp" type="search" placeholder="ناو یان بارکۆد بنووسە" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
@@ -1631,17 +1631,18 @@ window.FIREBASE_CONFIG = {
   <div id="stySheet" class="sheet" hidden>
     <div class="sheet-bg" data-styclose></div>
     <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="styTitle">
-      <div class="sheet-head"><h2 id="styTitle">دیزاینی نوێ بۆ هەموو وێنەکان</h2><button type="button" class="x" data-styclose aria-label="داخستن">×</button></div>
-      <p class="hint" style="margin:0">باکگراوندی هەر وێنەیەک لادەبرێت و کاڵاکە دەخرێتە ناو دیزاینی «دابەشبوو»: لایەکی ڕەنگاوڕەنگ بە ڕەنگی کاڵاکە، ناوی براند بە ستوونی، و ناوی کاڵا. پێش پاشەکەوتکردن هەموویان دەبینیت؛ ئەوانەی جوان دەرنەچوون نیشانەکەیان لابە. وێنەی کۆن هەڵدەگیرێت بۆ گەڕاندنەوە.</p>
+      <div class="sheet-head"><h2 id="styTitle">دیزاینی شین بۆ هەموو وێنەکان</h2><button type="button" class="x" data-styclose aria-label="داخستن">×</button></div>
+      <p class="hint" style="margin:0">وێنە ئەسڵییەکەی هەر کاڵایەک بە تەواوی دەمێنێتەوە (هیچ شتێک نابڕدرێت): لە ناوەڕاست بە قابی سپی، باکگراوندەکەی هەمان وێنەیە بە لێڵی و ڕەنگی شینی دوکان، ناوی دوکان لە سەرەوە و ناوی کاڵا لە خوارەوە. یەکسەر پاشەکەوت دەبن و لە ماڵپەڕەکە دەردەکەون؛ هەر کاتێک بتەوێت «↩ وێنە ئەسڵییەکانی خۆم» دەیانگەڕێنێتەوە.<!-- پێش پاشەکەوتکردن هەموویان دەبینیت؛ ئەوانەی جوان دەرنەچوون نیشانەکەیان لابە. وێنەی کۆن هەڵدەگیرێت بۆ گەڕاندنەوە.</p>
+      --></p>
       <p id="styCount" style="margin:0;font-weight:700"></p>
-      <label class="chk"><input type="checkbox" id="styNew" checked> <span>تەنها ئەوانەی هێشتا دیزاینی نوێیان نییە</span></label>
+      <label class="chk"><input type="checkbox" id="styNew" checked> <span>تەنها ئەوانەی هێشتا دیزاینی شینیان نییە</span></label>
       <div id="styProg" hidden><div class="aibar"><i id="styBar"></i></div><p id="styStat" class="hint" style="margin:6px 0 0"></p></div>
       <p id="styMsg" class="banner" style="margin:0" hidden></p>
       <div class="rn-head" id="styHead" hidden><label class="chk"><input type="checkbox" id="styAllOn" checked> هەمووی</label><span class="hint" id="stySel"></span></div>
       <ul id="styList"></ul>
       <div class="tools"><button type="button" id="styGo" class="btn ghost">دروستکردن</button><button type="button" id="styStop" class="btn ghost" hidden>ڕاگرتن</button><button type="button" id="stySave" class="btn primary" hidden>پاشەکەوتکردن</button><button type="button" id="styUndo" class="btn ghost" hidden>گەڕاندنەوەی وێنە کۆنەکان</button></div>
       <div id="styBackBox" class="sec" style="gap:8px;border-top:1px solid var(--line);padding-top:12px" hidden>
-        <b>گەڕانەوە لە دیزاینی دابەشبوو</b>
+        <b>گەڕانەوە لە دیزاین</b>
         <p class="hint" style="margin:0" id="styBackHint"></p>
         <div class="tools"><button type="button" id="styBackPro" class="btn ghost">↩ وێنەی سەکۆ</button><button type="button" id="styBackOwn" class="btn primary">↩ وێنە ئەسڵییەکانی خۆم</button></div>
       </div>
@@ -6000,16 +6001,16 @@ function styDraw(cut,box,p){
   return cv;
 }
 const STY={run:false,stop:false,items:new Map(),wl:null,noO:false};   // pid -> {d, ok, on, orig}
-function styTargets(){return Array.from(S.products.values()).filter(p=>p.imgV&&(!$('#styNew').checked||!p.imgSt)&&!STY.items.has(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));}
+function styTargets(){return Array.from(S.products.values()).filter(p=>p.imgV&&(!$('#styNew').checked||p.imgSt!=='d9')&&!STY.items.has(p.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));}
 function styMsg(t,err,good){const m=$('#styMsg');m.textContent=t||'';m.hidden=!t;m.className='banner'+(err?' err':'')+(good?' good':'');}
 function styPaint(){
   const todo=styTargets().length,all=Array.from(STY.items.values()),on=all.filter(x=>x.on).length,done=Array.from(S.products.values()).filter(p=>p.imgSt).length;
   $('#styCount').textContent=todo?(fmt(todo)+' وێنە ماون بۆ دیزاینی نوێ'):(all.length?'هەموو وێنەکان ئامادەن؛ سەیریان بکە و پاشەکەوتیان بکە.':'هیچ وێنەیەک نەماوە.');
-  $('#styGo').hidden=STY.run||!todo;$('#styGo').textContent=all.length?'بەردەوامبوون':'دروستکردن';$('#styStop').hidden=!STY.run;
+  $('#styGo').hidden=STY.run||!todo;$('#styGo').textContent='✨ دیزاینی شین بۆ '+fmt(todo)+' وێنە';$('#styGo').className='btn primary';$('#styStop').hidden=!STY.run;
   $('#styHead').hidden=!all.length;$('#stySel').textContent=fmt(on)+' لە '+fmt(all.length)+' هەڵبژێردراوە';$('#styAllOn').checked=all.length>0&&on===all.length;
   const sv=$('#stySave');sv.hidden=!all.length;sv.disabled=!on||STY.run;sv.textContent='پاشەکەوتکردنی '+fmt(on)+' وێنە';
   $('#styUndo').hidden=true;
-  $('#styBackBox').hidden=STY.run||!done;$('#styBackHint').textContent=fmt(done)+' کاڵا دیزاینی دابەشبوویان هەیە. «وێنەی سەکۆ» دەیانگەڕێنێتەوە بۆ وێنەکەی سەر سەکۆکە، «وێنە ئەسڵییەکانی خۆم» بۆ ئەو وێنەیەی خۆت گرتبووت.';
+  $('#styBackBox').hidden=STY.run||!done;$('#styBackHint').textContent=fmt(done)+' کاڵا دیزاینیان لەسەرە. «وێنەی سەکۆ» دەیانگەڕێنێتەوە بۆ وێنەکەی سەر سەکۆکە، «وێنە ئەسڵییەکانی خۆم» بۆ ئەو وێنەیەی خۆت گرتبووت.';
 }
 function styRow(p,it,orig){
   const li=document.createElement('li');li.dataset.pid=p.id;li.className=(it.on?'on':'')+(it.ok?'':' bad');
@@ -6047,10 +6048,11 @@ async function styWrite(pairs,mark){   // pairs: [[id, {d, o}]]; mark: 'split' o
     const part=pairs.slice(i,i+10);
     const go=async(withO)=>{const b=writeBatch(db),ch={};
       part.forEach(([id,x],k)=>{const v=now+i+k,cur=S.products.get(id)||{},pg={d:x.d,v:v};
-        if(cur.imgS)pg.s=cur.imgS;if(withO&&x.o)pg.o=x.o;
+        const sv=('s' in x)?x.s:cur.imgS;if(sv)pg.s=sv;if(withO&&x.o)pg.o=x.o;
         b.set(doc(db,'pimg',id),pg);
-        b.update(doc(db,'products',id),mark?{imgV:v,imgSt:mark}:{imgV:v,imgSt:deleteField()});
-        ch[id]=pubWanted(Object.assign({},cur,{imgV:v}))||deleteField();});
+        const up=mark?{imgV:v,imgSt:mark}:{imgV:v,imgSt:deleteField()};if('s' in x)up.imgS=x.s||deleteField();
+        b.update(doc(db,'products',id),up);
+        ch[id]=pubWanted(Object.assign({},cur,{imgV:v},'s' in x?{imgS:x.s||undefined}:{}))||deleteField();});
       b.set(doc(db,'pub','cat'),{p:ch,upd:serverTimestamp()},{merge:true});
       await commitSoft(b.commit());};
     try{await go(!STY.noO);}catch(e){if(STY.noO||!/permission|PERMISSION/i.test(String(e&&(e.code||e.message))))throw e;STY.noO=true;await go(false);}
@@ -6087,7 +6089,77 @@ $('#styList').addEventListener('change',e=>{const li=e.target.closest('li');if(!
 $('#styAllOn').addEventListener('change',e=>{const on=e.target.checked;for(const x of STY.items.values())x.on=on;Array.from($('#styList').children).forEach(li=>{li.classList.toggle('on',on);const c=li.querySelector('input');if(c)c.checked=on;});styPaint();});
 $('#styAll').addEventListener('click',()=>{if(S.role!=='owner')return;$('#stySheet').hidden=false;styPaint();});
 $('#styNew').addEventListener('change',styPaint);
-$('#styGo').addEventListener('click',styRun);
+
+/* ---------- design 9 "navy frame": the owner's own photo, whole, on its own blurred copy tinted navy ---------- */
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function d9Draw(im,p){
+  const W=900,H=1200,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  // background: the same photo, cover-scaled, blurred by shrinking and enlarging (fast and works on every phone)
+  const cs=Math.max(W/iw,H/ih),bw=iw*cs,bh=ih*cs;
+  const t1=document.createElement('canvas');t1.width=30;t1.height=40;const a1=t1.getContext('2d');a1.imageSmoothingQuality='high';a1.drawImage(im,(30-bw/30)/2,(40-bh/30)/2,bw/30,bh/30);
+  const t2=document.createElement('canvas');t2.width=150;t2.height=200;const a2=t2.getContext('2d');a2.imageSmoothingQuality='high';a2.drawImage(t1,0,0,150,200);
+  c.imageSmoothingQuality='high';c.drawImage(t2,-30,-40,W+60,H+80);
+  c.fillStyle='rgba(0,0,0,.15)';c.fillRect(0,0,W,H);c.fillStyle='rgba(15,36,64,.64)';c.fillRect(0,0,W,H);
+  // the photo, whole, in a white-edged card
+  const s=Math.min(700/iw,860/ih),cw=Math.round(iw*s),ch=Math.round(ih*s),cx=Math.round((W-cw)/2),cy=Math.round(110+(860-ch)/2);
+  c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=60;c.shadowOffsetY=30;c.fillStyle='#fff';rrect(c,cx-6,cy-6,cw+12,ch+12,32);c.fill();c.restore();
+  c.save();rrect(c,cx,cy,cw,ch,27);c.clip();c.drawImage(im,cx,cy,cw,ch);c.restore();
+  // shop name, letter-spaced, in gold
+  const brand=String(S.shopName||'FCS STORE').toUpperCase().slice(0,24);
+  c.fillStyle='#A8875A';c.font='600 24px Georgia,"Times New Roman",serif';c.textBaseline='middle';
+  if(/^[\x20-\x7E]+$/.test(brand)){   // Latin: spaced letters, left to right
+    const sp=10,ws=[...brand].map(ch=>c.measureText(ch).width),tw=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let x=(W-tw)/2;
+    [...brand].forEach((ch,i)=>{c.fillText(ch,x,62);x+=ws[i]+sp;});
+  }else{c.save();c.font='700 28px PstText,"Noto Sans Arabic",Tahoma,sans-serif';c.textAlign='center';c.direction='rtl';c.fillText(String(S.shopName),W/2,62);c.restore();}
+  // product name (the Kurdish part), up to two lines
+  const nm=pstSplitName(p&&p.name).ku||String(p&&p.name||'');
+  if(nm){c.fillStyle='#F7F5F0';c.textAlign='center';c.direction='rtl';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=12;
+    let fs=46,lines;
+    for(;fs>=30;fs-=4){c.font='700 '+fs+'px PstText,"Noto Sans Arabic",Tahoma,sans-serif';lines=wrapLines(c,nm,820);if(lines.length<=2)break;}
+    lines=lines.slice(0,2);const lh=fs*1.3,y0=1062-(lines.length-1)*lh/2;lines.forEach((l,i)=>c.fillText(l,W/2,y0+i*lh));c.shadowBlur=0;}
+  return cv;
+}
+function wrapLines(c,t,max){const w=String(t).split(/\s+/),out=[];let cur='';for(const x of w){const n=cur?cur+' '+x:x;if(c.measureText(n).width<=max||!cur)cur=n;else{out.push(cur);cur=x;}}if(cur)out.push(cur);return out;}
+// Source: the owner's own photo (pro/old in the repo), else the photo kept before a design (pimg.o), else the current photo.
+async function d9Source(p,inRepo){
+  // pro/old is the owner's photo only while the product still shows a photo made from it (podium or a design)
+  const flagged=p.imgS==='pro'||p.imgS==='pro-off'||!!p.imgSt,off=(p.imgS==='off'||p.imgS==='pro-off')?'off':'';
+  if(flagged&&inRepo.has(p.id)){const im=await pbImg(PRO.base+'old/'+p.id+'.jpg');if(im)return {im,o:null,s:off};}
+  let d=null;try{d=(await getDoc(doc(db,'pimg',p.id))).data()||null;}catch(_){}
+  if(!d)return null;
+  const src=p.imgSt?d.o:(d.d||d.u);if(!src)return null;
+  const im=await pbImg(src);if(!im)return null;
+  return {im,o:typeof src==='string'&&src.startsWith('data:')&&src.length<200000?src:null,s:off};
+}
+async function d9Run(){
+  if(STY.run||S.role!=='owner')return;
+  const list=styTargets(),total=list.length;if(!total)return;
+  STY.run=true;STY.stop=false;styMsg('');styPaint();$('#styProg').hidden=false;$('#styBar').style.width='0%';
+  try{if(navigator.wakeLock)STY.wl=await navigator.wakeLock.request('screen');}catch(_){}
+  await pstFonts();
+  let repo=[];try{const r=await fetch(PRO.base+'list.json',{cache:'no-store'});if(r.ok){const j=await r.json();repo=Array.isArray(j.items)?j.items:[];}}catch(_){}
+  const inRepo=new Set(repo.map(it=>it.id));
+  let n=0,saved=0,bad=0,err=null;const pend=[];
+  const show=()=>{$('#styStat').textContent=fmt(n)+' لە '+fmt(total)+' · پاشەکەوت کرا: '+fmt(saved);$('#styBar').style.width=Math.round(n*100/total)+'%';};
+  try{
+    for(let i=0;i<list.length&&!STY.stop;i+=5){
+      const got=await Promise.all(list.slice(i,i+5).map(async p0=>{const p=S.products.get(p0.id);if(!p||!p.imgV)return null;
+        try{const src=await d9Source(p,inRepo);if(!src)return null;const d=await styJpeg(d9Draw(src.im,p));return d?[p.id,{d,o:src.o,s:src.s}]:null;}catch(_){return null;}}));
+      got.forEach(g=>{if(g)pend.push(g);else bad++;});n=Math.min(total,i+5);
+      if(pend.length>=10){const part=pend.splice(0);saved+=await styWrite(part,'d9');}
+      show();
+    }
+    if(pend.length){const part=pend.splice(0);saved+=await styWrite(part,'d9');}
+    show();
+  }catch(e){err=e;}
+  try{if(STY.wl)await STY.wl.release();}catch(_){}
+  STY.wl=null;const stopped=STY.stop;STY.run=false;STY.stop=false;
+  const sum=fmt(saved)+' وێنە بە دیزاینی شین دانران و لە ماڵپەڕەکەش نوێ بوونەوە'+(bad?'؛ '+fmt(bad)+' وێنە نەکرانەوە':'')+'.';
+  if(err)styMsg((saved?sum+' ':'')+'هەڵە: '+errMsg(err),true);else styMsg(stopped?'ڕاگیرا. '+sum:sum,false,!stopped);
+  styPaint();
+}
+$('#styGo').addEventListener('click',d9Run);
 $('#styStop').addEventListener('click',()=>{STY.stop=true;});
 $('#stySave').addEventListener('click',stySave);
 $('#styUndo').addEventListener('click',styUndo);

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>دوکان</title>
 <meta name="description" content="کاڵاکانی دوکان بە نرخ و بوونیانەوە. لیستی خۆت دروست بکە و بە WhatsApp بۆ دوکانی بنێرە. نرخەکان ڕاستەوخۆ لە دوکانەوە نوێ دەبنەوە.">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B1B31" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1B31" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/peshang-des.ttf" as="font" type="font/ttf" crossorigin>
@@ -32,16 +32,17 @@
   --f-lat:"Peshang Des",system-ui,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
+/* the shop is navy (the owner's pick, design 3): the dark palette applies always */
+@media all{
   :root{
-    --bg:#0A1322; --paper:#101C30; --stone:#16243B; --ink:#ECE6DA; --muted:#A3ADBD; --line:#2A3A55; --hair:#1D2C45;
-    --navy:#ECE6DA; --navy-ink:#0A1322; --gold:#C9A96E; --gold-soft:#2A2618;
-    --rose:#ECE6DA; --rose-ink:#0A1322; --rose-soft:#1A2943; --blush:#16243B;
+    --bg:#0B1B31; --paper:#12284A; --stone:#0F2440; --ink:#F7F5F0; --muted:#AEB8C8; --line:#24406A; --hair:#1C3558;
+    --navy:#C9A96E; --navy-ink:#0B1B31; --gold:#C9A96E; --gold-soft:#2A2A22;
+    --rose:#C9A96E; --rose-ink:#0B1B31; --rose-soft:#183257; --blush:#0F2440;
     --red:#E29A8E; --red-soft:#3A2224;
     --leaf:#8CC4A2; --wa:#3DBF7A; --wa-ink:#06140C; --wa-soft:#15301F;
-    --scrim:rgba(0,0,0,.66); --bar:rgba(10,19,34,.95);
+    --scrim:rgba(0,0,0,.6); --bar:rgba(11,27,49,.96);
     --cap1:#C9A96E; --cap2:#6E7F95; --cap3:#8CA6C4; --cap4:#7FA08C;
-    --field:#0D1829; --dash:#3A4A66; --shadow:rgba(0,0,0,.4);
+    --field:#0E2240; --dash:#3A4A66; --shadow:rgba(0,0,0,.35);
     color-scheme:dark;
   }
 }
@@ -255,7 +256,7 @@ body.has-list main{padding-bottom:124px}
 .after .atl{margin:2px 0 0;font-size:13.5px;color:var(--gold)}
 .after .code{margin-top:6px;font-size:13px;opacity:.85}
 .after .btn.plain{margin-top:8px;border-color:rgba(255,255,255,.35);color:inherit}
-@media (prefers-color-scheme: dark){.after .btn.plain{border-color:var(--line)}}
+@media all{.after .btn.plain{border-color:var(--line)}}
 .after .spark{position:absolute;inset:0;pointer-events:none}
 .after .spark i{position:absolute;top:58px;left:50%;width:5px;height:5px;background:var(--gold);transform:rotate(45deg);opacity:0;animation:fly 1.3s .4s ease-out forwards}
 .after .spark i:nth-child(1){--x:-110px;--y:-30px}.after .spark i:nth-child(2){--x:-70px;--y:-58px}.after .spark i:nth-child(3){--x:-24px;--y:-48px;width:4px;height:4px}
@@ -316,7 +317,7 @@ body.nav-off .bar{top:0}
 .scrolld{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:12.5px}
 .scrolld i{display:block;width:1px;height:40px;background:linear-gradient(var(--ink),var(--ink)) 0 -16px/1px 16px no-repeat,var(--line);animation:sd 1.9s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes sd{to{background-position:0 44px}}
-@media (prefers-color-scheme: dark){
+@media all{
   .hero{background:radial-gradient(120% 70% at 50% 88%,#1B2B45 0,var(--bg) 70%)}
   .hp img{mix-blend-mode:normal;border-radius:4px}
 }
@@ -394,15 +395,13 @@ body.has-list .ft{padding-bottom:120px}
 #pBig{cursor:zoom-in}
 .zoom{position:absolute;bottom:10px;inset-inline-start:10px;width:40px;height:40px;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0}
 .zoom svg{width:18px;height:18px}
-.viewer{position:fixed;inset:0;z-index:80;background:#FFFFFF;animation:vin .3s ease}
+.viewer{position:fixed;inset:0;z-index:80;background:#07111F;animation:vin .3s ease}
 @keyframes vin{from{opacity:0}to{opacity:1}}
-.vscroll{position:absolute;inset:0;overflow:auto;direction:ltr;display:grid;place-items:center;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.vscroll img{display:block;max-width:100vw;max-height:100vh;max-height:100svh;object-fit:contain;cursor:zoom-in;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.viewer.zoomed .vscroll{display:block}
-.viewer.zoomed .vscroll img{max-width:none;max-height:none;width:240vw;cursor:zoom-out}
-@media (min-width:700px){.viewer.zoomed .vscroll img{width:180vw}}
-.vx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:14px;width:46px;height:46px;border:1px solid #DCD7CC;background:#FFFFFF;color:#0F2440;font-size:26px;font-weight:300;line-height:1;display:grid;place-items:center}
-.vhint{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:0;text-align:center;font-size:12.5px;color:#5E6878;pointer-events:none}
+.vscroll{position:absolute;inset:0;overflow:hidden;direction:ltr;display:grid;place-items:center;touch-action:none;overscroll-behavior:contain}
+.vscroll img{display:block;max-width:100vw;max-height:100vh;max-height:100svh;object-fit:contain;cursor:zoom-in;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;transform-origin:50% 50%;will-change:transform}
+.viewer.zoomed .vscroll img{cursor:grab}
+.vx{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:14px;width:46px;height:46px;border:1px solid rgba(201,169,110,.6);background:rgba(11,27,49,.85);color:#F7F5F0;font-size:26px;font-weight:300;line-height:1;display:grid;place-items:center}
+.vhint{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:0;text-align:center;font-size:12.5px;color:#AEB8C8;pointer-events:none}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--navy);color:var(--navy-ink);padding:10px 18px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);text-align:center;border-bottom:2px solid var(--gold)}
@@ -441,8 +440,8 @@ body.has-list .ft{padding-bottom:120px}
 .ddots{display:flex;gap:6px;align-items:center}
 .ddots button{width:18px;height:2px;padding:0;border:0;background:rgba(255,255,255,.35);transition:width .35s ease,background .35s ease}
 .ddots button[aria-current="true"]{width:34px;background:#C9A96E}
-@media (prefers-color-scheme: dark){
-  .deals{background:#060D18;border-bottom:1px solid var(--hair)}
+@media all{
+  .deals{background:#081629;border-bottom:1px solid var(--hair)}
   .ds{background:var(--paper);color:var(--ink)}
   .dimg{background:var(--stone)}
   .dnow{color:var(--ink)}
@@ -602,7 +601,7 @@ body.has-list .ft{padding-bottom:120px}
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="وێنەی کاڵا" hidden>
     <div class="vscroll" id="vScroll"><img id="vImg" alt=""></div>
     <button type="button" class="vx" id="vClose" aria-label="داخستن">×</button>
-    <p class="vhint" id="vHint">بۆ نزیککردنەوە دوو جار لەسەر وێنەکە دابگرە</p>
+    <p class="vhint" id="vHint">بە دوو پەنجە نزیکی بکەرەوە، یان دوو جار دابگرە</p>
   </div>
 </div>
 
@@ -1403,21 +1402,69 @@ $('#moreB').addEventListener('click',()=>{
 
 /* ---------- the photo, full screen: double tap (or the button) to look closer ---------- */
 const VW=$('#viewer'),VS=$('#vScroll'),VI=$('#vImg');
+const V={s:1,x:0,y:0,pts:new Map(),g:null,tap:0,moved:false};
+function vPaint(anim){
+  VI.style.transition=anim?'transform .25s cubic-bezier(.2,.7,.2,1)':'none';
+  VI.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
+  const z=V.s>1.02;VW.classList.toggle('zoomed',z);
+  $('#vHint').textContent=z?'بۆ گەڕانەوە دوو جار دابگرە':'بە دوو پەنجە نزیکی بکەرەوە، یان دوو جار دابگرە';
+}
+function vClamp(){
+  const w=VI.offsetWidth*V.s,h=VI.offsetHeight*V.s,mx=Math.max(0,(w-innerWidth)/2),my=Math.max(0,(h-innerHeight)/2);
+  V.x=Math.min(mx,Math.max(-mx,V.x));V.y=Math.min(my,Math.max(-my,V.y));
+}
+// zoom to scale s keeping the screen point (cx,cy) where it is
+function vZoomTo(s,cx,cy){
+  s=Math.min(5,Math.max(1,s));const ox=cx-innerWidth/2,oy=cy-innerHeight/2;
+  V.x=ox-(ox-V.x)*(s/V.s);V.y=oy-(oy-V.y)*(s/V.s);V.s=s;vClamp();
+}
+function vReset(){V.s=1;V.x=0;V.y=0;V.pts.clear();V.g=null;}
 function openViewer(){
   const im=$('#pPic img');if(!im)return;
-  VI.src=im.src;VI.alt=im.alt;VW.classList.remove('zoomed');VW.hidden=false;$('#vClose').focus();
+  vReset();VI.src=im.src;VI.alt=im.alt;vPaint(false);VW.hidden=false;$('#vClose').focus();
 }
-function closeViewer(){VW.hidden=true;VI.removeAttribute('src');$('#pZoom').focus({preventScroll:true});}
-function zoomAt(cx,cy){
-  const r=VI.getBoundingClientRect(),fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
-  const on=!VW.classList.contains('zoomed');VW.classList.toggle('zoomed',on);
-  if(on){const n=VI.getBoundingClientRect();VS.scrollLeft+=n.left+fx*n.width-cx;VS.scrollTop+=n.top+fy*n.height-cy;}
-  $('#vHint').textContent=on?'بۆ گەڕانەوە دوو جار دابگرە':'بۆ نزیککردنەوە دوو جار لەسەر وێنەکە دابگرە';
+function closeViewer(){VW.hidden=true;VI.removeAttribute('src');vReset();$('#pZoom').focus({preventScroll:true});}
+function vStart(){
+  const p=[...V.pts.values()];
+  if(p.length>=2){const a=p[0],b=p[1];V.g={k:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:V.s,x:V.x,y:V.y,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};}
+  else if(p.length===1)V.g={k:'pan',px:p[0].x,py:p[0].y,x:V.x,y:V.y};
+  else V.g=null;
 }
+VS.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.vx'))return;
+  try{VS.setPointerCapture(e.pointerId);}catch(_){}
+  V.pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now(),x0:e.clientX,y0:e.clientY});
+  if(V.pts.size===1)V.moved=false;vStart();
+});
+VS.addEventListener('pointermove',e=>{
+  const p=V.pts.get(e.pointerId);if(!p||!V.g)return;
+  p.x=e.clientX;p.y=e.clientY;if(Math.hypot(p.x-p.x0,p.y-p.y0)>8)V.moved=true;
+  if(V.g.k==='pinch'&&V.pts.size>=2){
+    const [a,b]=[...V.pts.values()],g=V.g,d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    const s=Math.min(5,Math.max(1,g.s*d/g.d)),cx=g.mx-innerWidth/2,cy=g.my-innerHeight/2;
+    // the photo point that was under the fingers stays under them
+    const qx=(cx-g.x)/g.s,qy=(cy-g.y)/g.s;
+    V.s=s;V.x=(mx-innerWidth/2)-qx*s;V.y=(my-innerHeight/2)-qy*s;vClamp();vPaint(false);
+  }else if(V.g.k==='pan'&&V.s>1.02){V.x=V.g.x+(p.x-V.g.px);V.y=V.g.y+(p.y-V.g.py);vClamp();vPaint(false);}
+});
+function vEnd(e){
+  const p=V.pts.get(e.pointerId);V.pts.delete(e.pointerId);
+  if(!V.pts.size){
+    if(p&&!V.moved&&Date.now()-p.t<300){   // a tap: two taps zoom in or out at that point
+      const now=Date.now();
+      if(now-V.tap<320){V.tap=0;if(V.s>1.02){V.s=1;V.x=0;V.y=0;}else vZoomTo(2.6,p.x,p.y);vPaint(true);return;}
+      V.tap=now;
+    }
+    if(V.s<1.05){V.s=1;V.x=0;V.y=0;vPaint(true);}
+    V.g=null;
+  }else vStart();
+}
+VS.addEventListener('pointerup',vEnd);VS.addEventListener('pointercancel',vEnd);
+VS.addEventListener('wheel',e=>{e.preventDefault();vZoomTo(V.s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY);vPaint(false);},{passive:false});
+VI.addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('resize',()=>{if(!VW.hidden){vClamp();vPaint(false);}});
 $('#pBig').addEventListener('click',e=>{if($('#pPic img'))openViewer();});
 $('#vClose').addEventListener('click',closeViewer);
-VI.addEventListener('dblclick',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY);});
-let lastTap=0;VI.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<320&&e.changedTouches[0]){e.preventDefault();zoomAt(e.changedTouches[0].clientX,e.changedTouches[0].clientY);lastTap=0;}else lastTap=t;});
 document.addEventListener('keydown',e=>{if(VW.hidden)return;if(e.key==='Escape'){e.stopImmediatePropagation();closeViewer();}else if(e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();$('#vClose').focus();}},true);
 
 /* ---------- live data from the shop ---------- */

@@ -1907,11 +1907,28 @@ function loginHelp(){
 function authView(v){$('#f-login').hidden=v!=='login';$('#f-reg').hidden=v!=='reg';$('#f-reset').hidden=v!=='reset';
   $('#authSub').textContent=v==='reg'?'ئەکاونتی خاوەنی دوکان':(v==='reset'?'گۆڕینی پاسوێرد':'بە ئیمەیڵ و پاسوێردی خۆت بچۆ ژوورەوە');}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{const em=$('#lEmail').value;authView(b.dataset.view);if(b.dataset.view==='reset'&&em)$('#xEmail').value=em;}));
+// A password typed with a Kurdish/Arabic keyboard can have ١٢٣ instead of 123, or a space the keyboard added.
+// The account keeps whatever was typed when it was made, so if the exact text fails, the same password is
+// tried with Latin digits, with Arabic digits and with Persian digits (at most four tries in all).
+const AR_D='٠١٢٣٤٥٦٧٨٩',FA_D='۰۱۲۳۴۵۶۷۸۹';
+function pwVariants(pw){
+  const t=String(pw).trim(),lat=normDigits(t),out=[pw];
+  for(const v of [t,lat,lat.replace(/[0-9]/g,d=>AR_D[d]),lat.replace(/[0-9]/g,d=>FA_D[d])])if(v&&!out.includes(v))out.push(v);
+  return out.slice(0,4);
+}
+async function signInPw(email,pw){
+  let last=null;
+  for(const v of pwVariants(pw)){
+    try{return await signInWithEmailAndPassword(auth,email,v);}
+    catch(e){last=e;if(!/invalid-credential|wrong-password|invalid-password/.test(e&&e.code||''))throw e;}
+  }
+  throw last;
+}
 $('#f-login').addEventListener('submit',async e=>{
   e.preventDefault();const email=$('#lEmail').value.trim(),pw=$('#lPass').value;
   if(!email||!pw)return setMsg($('#lMsg'),'ئیمەیڵ و پاسوێرد بنووسە.');
   setMsg($('#lMsg'),'');busy($('#lBtn'),true);
-  try{await signInWithEmailAndPassword(auth,email,pw);}catch(err){setMsg($('#lMsg'),errMsg(err));}
+  try{await signInPw(email,pw);}catch(err){setMsg($('#lMsg'),errMsg(err)+(/invalid-credential|wrong-password|user-not-found/.test(err&&err.code||'')?' ئەگەر پاسوێردەکەت لەبیر نییە، «پاسوێردت لەبیر کردووە؟» دابگرە، یان با خاوەنی دوکان «ئیمەیڵی گۆڕینی پاسوێرد»ت بۆ بنێرێت.':''));}
   finally{busy($('#lBtn'),false);}
 });
 $('#f-reset').addEventListener('submit',async e=>{
@@ -1923,7 +1940,7 @@ $('#f-reset').addEventListener('submit',async e=>{
 });
 $('#f-reg').addEventListener('submit',async e=>{
   e.preventDefault();
-  const name=$('#rName').value.trim(),shop=$('#rShop').value.trim(),email=$('#rEmail').value.trim(),pw=$('#rPass').value;
+  const name=$('#rName').value.trim(),shop=$('#rShop').value.trim(),email=$('#rEmail').value.trim(),pw=normDigits($('#rPass').value.trim());
   if(!name)return setMsg($('#rMsg'),'ناوت بنووسە.');
   if(!email)return setMsg($('#rMsg'),'ئیمەیڵ بنووسە.');
   if(pw.length<6)return setMsg($('#rMsg'),'پاسوێرد دەبێت لانیکەم ٦ پیت یان ژمارە بێت.');
@@ -7016,7 +7033,7 @@ $('#f-shop').addEventListener('submit',async e=>{
 });
 $('#f-staff').addEventListener('submit',async e=>{
   e.preventDefault();
-  const name=$('#sName').value.trim(),email=$('#sEmail').value.trim().toLowerCase(),pw=$('#sPass').value;
+  const name=$('#sName').value.trim(),email=$('#sEmail').value.trim().toLowerCase(),pw=normDigits($('#sPass').value.trim());
   const perms={canAddProducts:$('#sCanAdd').checked,canReturn:$('#sCanRet').checked,canPurchase:$('#sCanBuy').checked,canMedia:$('#sCanMedia').checked,canCats:$('#sCanCats').checked,canPrice:$('#sCanPrice').checked};
   if(!name)return setMsg($('#sMsg'),'ناوی شاگرد بنووسە.');
   if(!email)return setMsg($('#sMsg'),'ئیمەیڵ بنووسە.');
